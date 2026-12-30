@@ -144,9 +144,9 @@ public class ReasonGenerator {
         List<String> out = new ArrayList<>();
         double dec = o.decision();
         if (dec >= 50) {
-            out.add(String.format(Locale.ROOT, "Sim é o favorito (%d%%): a luta tende a ir até o fim.", Math.round(dec)));
+            out.add(String.format(Locale.ROOT, "\"Sim\" é a opção favorita (%d%%): a luta tende a ir até o fim.", Math.round(dec)));
         } else {
-            out.add(String.format(Locale.ROOT, "Não é o favorito (%d%%): a luta tende a terminar antes do tempo.",
+            out.add(String.format(Locale.ROOT, "\"Não\" é a opção favorita (%d%%): a luta tende a terminar antes do tempo.",
                     Math.round(100 - dec)));
         }
         out.add(String.format(Locale.ROOT, "%s venceu %d%% das lutas por decisão; %s, %d%%.", a.surname(),

@@ -137,6 +137,32 @@ class EspnParserTest {
     }
 
     @Test
+    void linhasZeradasNaoDiluemAsMedias() {
+        // Bug: lutas sem estatística (linhas zeradas da ESPN) entravam na média e derrubavam os números.
+        String json = """
+                {"categories":[
+                  {"displayName":"striking","labels":["SSL","SSA","KD"],"statistics":[
+                    {"eventId":"1","stats":["40","80","1"]},
+                    {"eventId":"2","stats":["0","0","0"]}]},
+                  {"displayName":"Clinch","labels":["TDL","TDA"],"statistics":[
+                    {"eventId":"1","stats":["2","4"]},
+                    {"eventId":"2","stats":["0","0"]}]},
+                  {"displayName":"Ground","labels":["SM"],"statistics":[
+                    {"eventId":"1","stats":["1"]},
+                    {"eventId":"2","stats":["0"]}]}]}
+                """;
+        var stats = tools.jackson.databind.json.JsonMapper.builder().build().readTree(json);
+
+        SourceFighter f = EspnParser.fighter(EspnFixtures.load("athlete-profile.json"), stats, List.of());
+
+        assertThat(f.fightsWithStats()).isEqualTo(1);
+        assertThat(f.sigStrikesLandedPerFight()).isEqualTo(40.0);
+        assertThat(f.sigStrikeAccuracy()).isEqualTo(50.0);
+        assertThat(f.takedownsPerFight()).isEqualTo(2.0);
+        assertThat(f.subAttemptsPerFight()).isEqualTo(1.0);
+    }
+
+    @Test
     void conversaoDeMedidas() {
         assertThat(EspnParser.heightCm("6' 1\"")).isEqualTo(185);
         assertThat(EspnParser.inchesToCm("75\"")).isEqualTo(191);

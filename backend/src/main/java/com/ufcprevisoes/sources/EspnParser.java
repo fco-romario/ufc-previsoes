@@ -284,28 +284,44 @@ public final class EspnParser {
                                  Double takedowns, Double takedownAccuracy, Double subAttempts) {
     }
 
-    /** Médias por luta a partir da tabela de estatísticas da ESPN (categorias striking, Clinch e Ground). */
+    /**
+     * Médias por luta a partir da tabela de estatísticas da ESPN (categorias striking, Clinch e Ground).
+     * A ESPN traz linhas zeradas para lutas sem estatística (eventos antigos ou fora do UFC); só contam as
+     * lutas com tentativas de golpes significativos, identificadas pelo eventId.
+     */
     static StatsAverages statsAverages(JsonNode stats) {
         double sigLanded = 0, sigAttempted = 0, kd = 0, tdLanded = 0, tdAttempted = 0, subAtt = 0;
-        int fights = 0;
+        java.util.Set<String> withData = new java.util.HashSet<>();
         for (JsonNode cat : stats.path("categories")) {
-            List<String> labels = new ArrayList<>();
-            cat.path("labels").forEach(l -> labels.add(l.asString("").trim()));
+            List<String> labels = labels(cat);
             int ssl = labels.indexOf("SSL"), ssa = labels.indexOf("SSA"), kdi = labels.indexOf("KD");
-            int tdl = labels.indexOf("TDL"), tda = labels.indexOf("TDA"), sm = labels.indexOf("SM");
-            int count = 0;
+            if (ssa < 0) {
+                continue;
+            }
             for (JsonNode row : cat.path("statistics")) {
                 JsonNode values = row.path("stats");
-                count++;
-                sigLanded += value(values, ssl);
-                sigAttempted += value(values, ssa);
-                kd += value(values, kdi);
+                if (value(values, ssa) > 0) {
+                    withData.add(row.path("eventId").asString(""));
+                    sigLanded += value(values, ssl);
+                    sigAttempted += value(values, ssa);
+                    kd += value(values, kdi);
+                }
+            }
+        }
+        for (JsonNode cat : stats.path("categories")) {
+            List<String> labels = labels(cat);
+            int tdl = labels.indexOf("TDL"), tda = labels.indexOf("TDA"), sm = labels.indexOf("SM");
+            for (JsonNode row : cat.path("statistics")) {
+                if (!withData.contains(row.path("eventId").asString(""))) {
+                    continue;
+                }
+                JsonNode values = row.path("stats");
                 tdLanded += value(values, tdl);
                 tdAttempted += value(values, tda);
                 subAtt += value(values, sm);
             }
-            fights = Math.max(fights, count);
         }
+        int fights = withData.size();
         if (fights == 0) {
             return new StatsAverages(0, null, null, null, null, null, null);
         }
@@ -320,6 +336,12 @@ public final class EspnParser {
     }
 
     // ------------------------------------------------------------------ utilitários
+
+    private static List<String> labels(JsonNode category) {
+        List<String> labels = new ArrayList<>();
+        category.path("labels").forEach(l -> labels.add(l.asString("").trim()));
+        return labels;
+    }
 
     static EventStatus status(JsonNode type) {
         String name = type.path("name").asString("");
