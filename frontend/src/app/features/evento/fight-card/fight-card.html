@@ -1,0 +1,251 @@
+@let f = fight();
+<section class="luta" [id]="'luta-' + f.id">
+  <div class="luta-topo">
+    <span
+      ><b>{{ header().weight }}</b> · {{ f.scheduledRounds }} rounds</span
+    >
+    <span>
+      @if (f.prediction?.frozenAt; as frozenAt) {
+        <span class="selo congelada" title="A previsão não muda mais depois do início do evento">
+          Previsão congelada em {{ shortDateTime(frozenAt) }}
+        </span>
+      }
+      {{ header().order }}
+    </span>
+  </div>
+
+  <div class="nomes">
+    <div class="lutador a">
+      <app-fighter-photo [fighter]="f.fighterA" side="a" />
+      <div class="nome a">
+        {{ f.fighterA.name }}<small>{{ subtitle(f.fighterA) }}</small>
+      </div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="lutador b">
+      <app-fighter-photo [fighter]="f.fighterB" side="b" />
+      <div class="nome b">
+        {{ f.fighterB.name }}<small>{{ subtitle(f.fighterB) }}</small>
+      </div>
+    </div>
+  </div>
+
+  @if (result(); as r) {
+    <div class="resultado"><b>Resultado:</b> {{ r }}</div>
+  }
+
+  @if (!f.prediction) {
+    <p class="sem-previsao">Previsão indisponível: faltam dados dos lutadores.</p>
+  } @else {
+    <div class="resumo">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo de aposta</th>
+            <th>Opção mais provável</th>
+            <th style="text-align: right">Chance</th>
+            <th style="text-align: right">Odd justa</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of summary(); track r.title) {
+            <tr [class.destaque]="r.safest">
+              <td>
+                {{ r.title }}
+                @if (r.safest) {
+                  <span class="confianca alta">mais segura</span>
+                }
+              </td>
+              <td>{{ r.option.label }}</td>
+              <td style="text-align: right">{{ pct(r.option.probability) }}</td>
+              <td style="text-align: right">{{ fairOdds(r.option.probability) }}</td>
+              <td class="acao">
+                @if (bettable()) {
+                  <app-bet-button [fight]="f" [market]="r.market" [option]="r.option" />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="abas" role="tablist">
+    @for (t of tabs; track t.key) {
+      <button
+        type="button"
+        role="tab"
+        [class.ativa]="tab() === t.key"
+        [attr.aria-selected]="tab() === t.key"
+        (click)="tab.set(t.key)"
+      >
+        {{ t.label }}
+      </button>
+    }
+  </div>
+
+  <div class="painel ativo" role="tabpanel">
+    @switch (tab()) {
+      @case ('winner') {
+        @if (market('WINNER'); as m) {
+          <h3>
+            Quem vence a luta
+            <span [class]="'confianca ' + conf([m])">{{ confidenceLabel[conf([m])] }}</span>
+          </h3>
+          <p class="explica">Aposta simples: vale qualquer forma de vitória.</p>
+          <app-options-table
+            [fight]="f"
+            [market]="m"
+            [scale]="100"
+            [evaluation]="evaluation(m.key)"
+            [bettable]="bettable()"
+          />
+          <ng-container *ngTemplateOutlet="avaliacao; context: { $implicit: reasons('winner') }" />
+        } @else {
+          <p class="explica">Previsão indisponível.</p>
+        }
+      }
+      @case ('method') {
+        @if (market('METHOD'); as m) {
+          <h3>
+            Quem vence e como
+            <span [class]="'confianca ' + conf([m])">{{ confidenceLabel[conf([m])] }}</span>
+          </h3>
+          <p class="explica">Você acerta só se o vencedor <b>e</b> o método estiverem certos.</p>
+          <app-options-table
+            [fight]="f"
+            [market]="m"
+            [scale]="0"
+            [evaluation]="evaluation(m.key)"
+            [bettable]="bettable()"
+          />
+        }
+        @if (market('HOW_ENDS'); as m) {
+          <h3 style="margin-top: 6px">Como a luta termina (sem importar quem vence)</h3>
+          <p class="explica">Algumas casas oferecem o método sem escolher o lutador.</p>
+          <app-options-table [fight]="f" [market]="m" [scale]="100" [bettable]="bettable()" />
+        }
+        <ng-container *ngTemplateOutlet="avaliacao; context: { $implicit: reasons('method') }" />
+      }
+      @case ('rounds') {
+        <p class="explica">
+          Luta de <b>{{ f.scheduledRounds }} rounds</b> de 5 minutos. Não importa quem vence, só
+          quanto tempo a luta dura.
+          <span [class]="'confianca ' + conf(group('rounds'))">{{
+            confidenceLabel[conf(group('rounds'))]
+          }}</span>
+        </p>
+        @for (m of group('rounds'); track m.key) {
+          <h3 style="margin-top: 6px">Linha {{ lineLabel(m) }} rounds</h3>
+          <p class="explica">
+            Over = passa do {{ lineRound(m) }}º round, 2:30. Under = termina antes disso.
+          </p>
+          <app-options-table
+            [fight]="f"
+            [market]="m"
+            [scale]="100"
+            [evaluation]="evaluation(m.key)"
+            [bettable]="bettable()"
+          />
+        }
+        <ng-container *ngTemplateOutlet="avaliacao; context: { $implicit: reasons('rounds') }" />
+      }
+      @case ('decision') {
+        @if (market('DECISION'); as m) {
+          <h3>
+            A luta chega ao fim do {{ f.scheduledRounds }}º round?
+            <span [class]="'confianca ' + conf([m])">{{ confidenceLabel[conf([m])] }}</span>
+          </h3>
+          <p class="explica">
+            Sim = os juízes decidem. Não = nocaute, finalização ou interrupção antes do fim.
+          </p>
+          <app-options-table
+            [fight]="f"
+            [market]="m"
+            [scale]="100"
+            [evaluation]="evaluation(m.key)"
+            [bettable]="bettable()"
+          />
+          <ng-container
+            *ngTemplateOutlet="avaliacao; context: { $implicit: reasons('decision') }"
+          />
+        }
+      }
+      @case ('round') {
+        @if (market('ROUND'); as m) {
+          <h3>
+            Quem vence e em qual round
+            <span [class]="'confianca ' + conf([m])">{{ confidenceLabel[conf([m])] }}</span>
+          </h3>
+          <p class="explica">
+            Aposta de odd alta e acerto difícil: você precisa acertar o lutador e o round exato.
+          </p>
+          <app-options-table
+            [fight]="f"
+            [market]="m"
+            [scale]="0"
+            [evaluation]="evaluation(m.key)"
+            [bettable]="bettable()"
+          />
+          <ng-container *ngTemplateOutlet="avaliacao; context: { $implicit: reasons('round') }" />
+        }
+      }
+      @case ('stats') {
+        <table class="stats">
+          @for (s of stats(); track s.label) {
+            <tr>
+              <td class="va" [class.melhor]="s.better === 'a'">{{ s.a }}</td>
+              <td class="rot">{{ s.label }}</td>
+              <td class="vb" [class.melhor]="s.better === 'b'">{{ s.b }}</td>
+            </tr>
+          }
+        </table>
+        <div class="historico">
+          <div class="a-col">
+            <h4>{{ f.fighterA.name }}: últimas lutas</h4>
+            <ul>
+              @for (r of f.fighterA.recentResults; track $index) {
+                <li>
+                  <span [class]="'r ' + resultClass(r.result)">{{ resultLetter(r.result) }}</span>{{
+                    r.opponent
+                  }}
+                  · {{ r.method }} · {{ shortDate(r.date) }}
+                </li>
+              } @empty {
+                <li>Sem lutas registradas</li>
+              }
+            </ul>
+          </div>
+          <div class="b-col">
+            <h4>{{ f.fighterB.name }}: últimas lutas</h4>
+            <ul>
+              @for (r of f.fighterB.recentResults; track $index) {
+                <li>
+                  {{ r.opponent }} · {{ r.method }} · {{ shortDate(r.date)
+                  }}<span [class]="'r ' + resultClass(r.result)">{{ resultLetter(r.result) }}</span>
+                </li>
+              } @empty {
+                <li>Sem lutas registradas</li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>
+
+<ng-template #avaliacao let-items>
+  @if (items.length) {
+    <div class="avaliacao">
+      <b>Avaliação:</b>
+      <ul>
+        @for (i of items; track $index) {
+          <li>{{ i }}</li>
+        }
+      </ul>
+    </div>
+  }
+</ng-template>

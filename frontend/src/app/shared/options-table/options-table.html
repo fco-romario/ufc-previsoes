@@ -1,0 +1,39 @@
+<table class="opcoes">
+  <thead>
+    <tr>
+      <th>Opção</th>
+      <th class="barra-cel"></th>
+      <th style="text-align: right">Chance</th>
+      <th style="text-align: right">Odd justa</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (o of market().options; track o.code) {
+      <tr [class.top]="o.code === topCode()">
+        <td>
+          {{ o.label }}
+          @if (evaluation(); as ev) {
+            @if (ev.predictedCode === o.code) {
+              <span class="selo" [class.acertou]="ev.hit" [class.errou]="!ev.hit">
+                {{ ev.hit ? 'Acertou' : 'Errou' }}
+              </span>
+            }
+          }
+        </td>
+        <td class="barra-cel">
+          <div class="mini">
+            <div [class]="'c' + o.side.toLowerCase()" [style.width.%]="width(o.probability)"></div>
+          </div>
+        </td>
+        <td class="num">{{ pct(o.probability) }}</td>
+        <td class="num">{{ fairOdds(o.probability) }}</td>
+        <td class="acao">
+          @if (bettable()) {
+            <app-bet-button [fight]="fight()" [market]="market()" [option]="o" />
+          }
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

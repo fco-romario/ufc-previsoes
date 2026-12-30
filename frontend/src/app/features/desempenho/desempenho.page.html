@@ -1,0 +1,63 @@
+<main class="pagina">
+  <h1 class="titulo">Desempenho das previsões</h1>
+  <p class="subtitulo">
+    Para cada luta encerrada, a opção mais provável de cada tipo de aposta é comparada com o
+    resultado. Só contam previsões congeladas antes da luta começar, então nada é ajustado depois.
+  </p>
+
+  @switch (state().kind) {
+    @case ('loading') {
+      <p class="estado">Carregando desempenho...</p>
+    }
+    @case ('error') {
+      <div class="estado">
+        <p>Não foi possível carregar o desempenho.</p>
+        <button type="button" class="botao" (click)="load()">Tentar de novo</button>
+      </div>
+    }
+    @case ('ok') {
+      @if (state(); as s) {
+        @if (s.kind === 'ok') {
+          @if (s.data.evaluatedFights === 0) {
+            <p class="estado">Ainda não há lutas encerradas com previsão congelada.</p>
+          } @else {
+            <p class="contagem">
+              <b>{{ s.data.evaluatedFights }}</b> lutas avaliadas
+            </p>
+            <table class="opcoes desempenho">
+              <thead>
+                <tr>
+                  <th>Tipo de aposta</th>
+                  <th style="text-align: right">Avaliadas</th>
+                  <th style="text-align: right">Acertos</th>
+                  <th class="barra-cel"></th>
+                  <th style="text-align: right">Taxa de acerto</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of s.data.markets; track m.market) {
+                  <tr>
+                    <td>{{ m.label }}</td>
+                    <td class="num">{{ m.evaluated }}</td>
+                    <td class="num">{{ m.hits }}</td>
+                    <td class="barra-cel">
+                      <div class="mini">
+                        <div class="cn" [style.width.%]="m.hitRate ?? 0"></div>
+                      </div>
+                    </td>
+                    <td class="num">{{ rate(m.hitRate) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+      }
+    }
+  }
+  <p class="nota">
+    Os mercados de vencedor, método e round da vitória não são avaliados em empates e lutas sem
+    resultado. Mercados com muitas opções (round da vitória, método) têm taxa de acerto naturalmente
+    mais baixa.
+  </p>
+</main>

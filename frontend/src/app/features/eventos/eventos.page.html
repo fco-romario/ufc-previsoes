@@ -1,0 +1,72 @@
+<main class="pagina">
+  <h1 class="titulo">Eventos do UFC</h1>
+  <p class="subtitulo">
+    Próximos eventos com previsão por tipo de aposta. A lista é atualizada sozinha a cada 6 horas.
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="estado">Carregando eventos...</p>
+    }
+    @case ('error') {
+      <div class="estado">
+        <p>Não foi possível carregar os eventos.</p>
+        <button type="button" class="botao" (click)="load()">Tentar de novo</button>
+      </div>
+    }
+    @case ('ok') {
+      @if (!next() && !past().length) {
+        <p class="estado">Nenhum evento encontrado. A sincronização roda a cada 6 horas.</p>
+      }
+      @if (next(); as e) {
+        <section class="destaque-evento">
+          <span class="rotulo">Próximo evento</span>
+          <h2>{{ e.name }}</h2>
+          <p>{{ dateTime(e.startsAt) }} (horário de Brasília)</p>
+          @if (e.venue) {
+            <p>{{ e.venue }}</p>
+          }
+          @if (e.mainEvent) {
+            <p>
+              Luta principal: <b>{{ e.mainEvent }}</b> · {{ e.fightCount }} lutas
+            </p>
+          }
+          <a class="botao primario" [routerLink]="['/eventos', e.id]">Ver análise</a>
+        </section>
+      }
+      @if (others().length) {
+        <h2 class="secao">Próximos eventos</h2>
+        <ul class="lista-eventos">
+          @for (e of others(); track e.id) {
+            <li>
+              <a [routerLink]="['/eventos', e.id]">
+                <b>{{ e.name }}</b>
+                <span>{{ dateTime(e.startsAt) }}{{ e.venue ? ' · ' + e.venue : '' }}</span>
+              </a>
+              <span class="status">{{ statusLabel[e.status] }} · {{ e.fightCount }} lutas</span>
+            </li>
+          }
+        </ul>
+      }
+      <h2 class="secao">Eventos encerrados</h2>
+      @if (past().length) {
+        <ul class="lista-eventos">
+          @for (e of past(); track e.id) {
+            <li>
+              <a [routerLink]="['/eventos', e.id]">
+                <b>{{ e.name }}</b>
+                <span>{{ dateTime(e.startsAt) }}{{ e.venue ? ' · ' + e.venue : '' }}</span>
+              </a>
+              <span class="status">{{ statusLabel[e.status] }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="estado pequeno">
+          Nenhum evento encerrado ainda. Depois que um evento acontece, os resultados e os acertos
+          aparecem aqui.
+        </p>
+      }
+    }
+  }
+</main>

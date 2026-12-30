@@ -1,0 +1,85 @@
+<aside class="cupom" id="cupom">
+  <div class="cupom-topo">
+    <h2>Minhas apostas</h2>
+    <span class="cupom-qtd">{{ slip.count() }}</span>
+  </div>
+  <div id="cupom-lista">
+    @if (slip.count() === 0) {
+      <p class="cupom-vazio">
+        Nenhuma aposta escolhida.<br />Clique em <b>+ Apostar</b> em qualquer opção para adicioná-la
+        aqui.
+      </p>
+    } @else {
+      @for (g of groups(); track g.fightId) {
+        <a
+          class="cupom-luta"
+          [href]="'#luta-' + g.fightId"
+          (click)="scrollToFight(g.fightId, $event)"
+          >{{ g.title }}</a
+        >
+        <ul>
+          @for (x of g.items; track x.market) {
+            <li>
+              <div class="cupom-foto">
+                @if (g.fight; as f) {
+                  @switch (x.side) {
+                    @case ('A') {
+                      <app-fighter-photo [fighter]="f.fighterA" side="a" [mini]="true" />
+                    }
+                    @case ('B') {
+                      <app-fighter-photo [fighter]="f.fighterB" side="b" [mini]="true" />
+                    }
+                    @default {
+                      <span class="duas-fotos">
+                        <app-fighter-photo [fighter]="f.fighterA" side="a" [mini]="true" />
+                        <app-fighter-photo [fighter]="f.fighterB" side="b" [mini]="true" />
+                      </span>
+                    }
+                  }
+                }
+              </div>
+              <div class="cupom-item-txt">
+                <span class="cupom-mercado">{{ x.marketLabel }}</span><b>{{ x.label }}</b>
+                <span class="cupom-num"
+                  >{{ pct(x.probability) }} · odd justa {{ fairOdds(x.probability) }}</span
+                >
+              </div>
+              <button
+                type="button"
+                class="cupom-remover"
+                title="Remover"
+                aria-label="Remover aposta"
+                (click)="slip.remove(x)"
+              >
+                ×
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+  @if (slip.count() > 0) {
+    <div class="cupom-rodape">
+      <div class="cupom-linha">
+        <span>Apostas</span><b>{{ slip.count() }}</b>
+      </div>
+      <div class="cupom-linha">
+        <span>Chance de acertar todas</span><b>{{ chanceText() }}%</b>
+      </div>
+      <div class="cupom-linha">
+        <span>Odd justa da múltipla</span><b>{{ multipleOdds() }}</b>
+      </div>
+      @if (slip.sameFightWarning()) {
+        <p class="cupom-nota">
+          Há mais de uma aposta na mesma luta. Elas dependem uma da outra, então a chance combinada
+          real é diferente desta conta.
+        </p>
+      }
+      <button type="button" class="cupom-limpar" (click)="slip.clear()">Limpar lista</button>
+    </div>
+  }
+</aside>
+<a class="cupom-flutuante" href="#cupom" (click)="toSlip($event)"
+  >Minhas apostas <span>{{ slip.count() }}</span></a
+>

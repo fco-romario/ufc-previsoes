@@ -1,0 +1,130 @@
+@switch (state().kind) {
+  @case ('loading') {
+    <main class="pagina"><p class="estado">Carregando análise do evento...</p></main>
+  }
+  @case ('not-found') {
+    <main class="pagina">
+      <div class="estado">
+        <h2>Evento não encontrado</h2>
+        <a routerLink="/eventos">Voltar para a lista de eventos</a>
+      </div>
+    </main>
+  }
+  @case ('error') {
+    <main class="pagina">
+      <div class="estado">
+        <p>Não foi possível carregar o evento.</p>
+        <button type="button" class="botao" (click)="load(id())">Tentar de novo</button>
+      </div>
+    </main>
+  }
+  @case ('ok') {
+    @if (event(); as e) {
+      <div class="layout">
+        <div class="lateral-esquerda">
+          <app-best-picks [fights]="e.fights" />
+        </div>
+        <div class="centro">
+          <header>
+            <h1>{{ e.name }}</h1>
+            <p>
+              {{ dateTime(e.startsAt) }} (horário de Brasília){{ e.venue ? ' · ' + e.venue : '' }}
+            </p>
+            <p>
+              Status: <b>{{ statusLabel[e.status] }}</b>
+              @if (e.syncedAt) {
+                · dados atualizados em {{ shortDateTime(e.syncedAt) }}
+              }
+            </p>
+            <div class="aviso">
+              As porcentagens são <b>estimativas do modelo</b>, calculadas com as estatísticas da
+              ESPN e, quando existem, com as odds das casas de apostas. Não são previsão garantida.
+              Use a <b>odd justa</b> para comparar: só existe valor numa aposta se a casa pagar
+              <b>mais</b>
+              que a odd justa mostrada. Aposte com responsabilidade.
+            </div>
+            <details class="glossario">
+              <summary>O que significa cada tipo de aposta (clique para abrir)</summary>
+              <dl>
+                <dt>1. Vencedor (moneyline)</dt>
+                <dd>Quem ganha a luta, de qualquer forma.</dd>
+                <dt>2. Método de vitória</dt>
+                <dd>
+                  Quem ganha <b>e como</b>: nocaute/nocaute técnico (KO/TKO), finalização (SUB) ou
+                  decisão dos juízes (DEC). Empate e desclassificação não entram.
+                </dd>
+                <dt>3. Total de rounds (over/under)</dt>
+                <dd>
+                  Quanto tempo a luta dura, não importa quem vença. O ",5" significa a metade do
+                  round (2min30s):<br /><b>Over 1,5</b> = a luta passa de 2:30 do 2º round.
+                  <b>Under 1,5</b> = termina antes disso.<br /><b>Over 2,5</b> = a luta passa de
+                  2:30 do 3º round (inclui ir para a decisão). <b>Under 2,5</b> = termina antes.<br />Nas
+                  lutas de 5 rounds também existem as linhas 3,5 e 4,5.
+                </dd>
+                <dt>4. A luta vai para a decisão?</dt>
+                <dd>
+                  <b>Sim</b> = ninguém é nocauteado ou finalizado e os juízes decidem. <b>Não</b> =
+                  a luta termina antes do tempo.
+                </dd>
+                <dt>5. Round da vitória</dt>
+                <dd>
+                  Quem vence e em qual round. A opção "por decisão" cobre a luta que vai até o fim.
+                </dd>
+                <dt>Odd justa</dt>
+                <dd>
+                  É 1 dividido pela probabilidade. Exemplo: 50% de chance → odd justa 2,00. Se a
+                  casa paga 2,30, a aposta tem valor. Se paga 1,80, não tem.
+                </dd>
+                <dt>Confiança</dt>
+                <dd>
+                  <b>Alta</b> = o cenário mais provável tem 65% ou mais. <b>Média</b> = de 50% a
+                  64%. <b>Baixa</b> = abaixo de 50%.
+                </dd>
+                <dt>Previsão congelada</dt>
+                <dd>
+                  Quando o evento começa, a previsão de cada luta é congelada e não muda mais. É ela
+                  que é comparada com o resultado para medir a taxa de acerto.
+                </dd>
+              </dl>
+            </details>
+            <nav class="indice">
+              @for (f of e.fights; track f.id) {
+                <a [href]="'#luta-' + f.id" (click)="scrollToFight(f.id, $event)">{{
+                  matchup(f)
+                }}</a>
+              }
+            </nav>
+          </header>
+          <main>
+            @for (s of sections(); track s.title) {
+              <h2 class="secao">{{ s.title }}</h2>
+              @for (f of s.fights; track f.id) {
+                <app-fight-card [fight]="f" />
+              }
+            } @empty {
+              <p class="estado">O card deste evento ainda não foi divulgado.</p>
+            }
+            <div class="legenda">
+              <p>
+                <b>Como os números se encaixam:</b> para cada luta o modelo estima a chance de cada
+                lutador vencer por nocaute, finalização ou decisão, e em qual round as lutas
+                costumam terminar. Vencedor, total de rounds, decisão e round da vitória saem dessa
+                mesma base, então os mercados não se contradizem.
+              </p>
+              <p>
+                <b>Estatísticas:</b> o valor em
+                <span style="color: var(--good); font-weight: 700">verde</span> é o melhor dos dois.
+                Na idade e nas derrotas, menor é melhor.
+              </p>
+              <p>
+                <b>Fonte:</b> ESPN (card, lutadores, estatísticas, odds e resultados). O card pode
+                mudar até o dia do evento.
+              </p>
+            </div>
+          </main>
+        </div>
+        <app-bet-slip [fights]="e.fights" />
+      </div>
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<aside class="melhores">
+  <div class="melhores-topo">
+    <h2>Melhores escolhas</h2>
+    <p>
+      @if (filter() === 'todos') {
+        Só as apostas com {{ criterion }}% ou mais de chance estimada. Mostra a mais segura de cada
+        luta.
+      } @else {
+        Só as apostas com {{ criterion }}% ou mais de chance estimada, a mais segura de cada luta
+        neste tipo.
+      }
+    </p>
+    <div class="filtros">
+      @for (f of filters; track f.key) {
+        <button type="button" [class.ativo]="filter() === f.key" (click)="filter.set(f.key)">
+          {{ f.label }}
+        </button>
+      }
+    </div>
+  </div>
+  <div class="melhores-lista">
+    @if (picks().safe.length) {
+      <ul>
+        @for (p of picks().safe; track p.fight.id + p.market.key + p.option.code) {
+          <ng-container *ngTemplateOutlet="item; context: { $implicit: p }" />
+        }
+      </ul>
+    } @else {
+      <p class="melhores-vazio">
+        Nenhuma aposta deste tipo chega a {{ criterion }}%. É um tipo de aposta naturalmente
+        arriscado, porque divide a chance entre muitas opções.
+      </p>
+      @if (picks().closest.length) {
+        <div class="melhores-sub">Mais próximas do critério</div>
+        <ul>
+          @for (p of picks().closest; track p.fight.id + p.market.key + p.option.code) {
+            <ng-container *ngTemplateOutlet="item; context: { $implicit: p }" />
+          }
+        </ul>
+      }
+    }
+  </div>
+</aside>
+
+<ng-template #item let-p>
+  <li>
+    <div class="cupom-foto">
+      @switch (p.option.side) {
+        @case ('A') {
+          <app-fighter-photo [fighter]="p.fight.fighterA" side="a" [mini]="true" />
+        }
+        @case ('B') {
+          <app-fighter-photo [fighter]="p.fight.fighterB" side="b" [mini]="true" />
+        }
+        @default {
+          <span class="duas-fotos">
+            <app-fighter-photo [fighter]="p.fight.fighterA" side="a" [mini]="true" />
+            <app-fighter-photo [fighter]="p.fight.fighterB" side="b" [mini]="true" />
+          </span>
+        }
+      }
+    </div>
+    <div class="melhor-txt">
+      <a [href]="'#luta-' + p.fight.id" (click)="scrollToFight(p.fight.id, $event)"
+        >{{ matchup(p.fight) }} · {{ p.market.label }}</a
+      >
+      <b>{{ p.option.label }}</b>
+      <span class="melhor-chance"
+        >{{ pct(p.option.probability) }} · odd justa {{ fairOdds(p.option.probability) }}</span
+      >
+    </div>
+    <div class="melhor-acao">
+      <app-bet-button [fight]="p.fight" [market]="p.market" [option]="p.option" />
+    </div>
+  </li>
+</ng-template>
