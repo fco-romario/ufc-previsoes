@@ -42,14 +42,19 @@ npm start          # http://localhost:4300 (proxy /api -> 8080)
 
 Tudo em containers (PostgreSQL + backend + frontend em http://localhost:8081):
 ```bash
+cp .env.example .env    # troque a senha do banco
 docker compose up --build
 ```
+> Os arquivos Docker e a CI (`.github/workflows/ci.yml`) ainda não foram executados de verdade: veja `docs/PROGRESSO.md`.
+
+Em produção (perfil `prod`) o Swagger, o console H2 e o `POST /api/sync` ficam desligados; a sincronização roda só pelo agendador.
 
 ## Testes
 ```bash
-cd backend && mvn verify
-cd frontend && npm test
+cd backend && mvn verify                 # 48 testes (unitários + *IT no Failsafe)
+cd frontend && npm test -- --watch=false  # 18 testes (Vitest)
 ```
+Com pouca memória livre, limite a heap dos testes: `mvn verify -DargLine="-Xmx384m"`.
 
 ## Contribuição
 

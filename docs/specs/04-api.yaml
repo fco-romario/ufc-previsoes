@@ -47,6 +47,7 @@ paths:
   /api/sync:
     post:
       summary: Roda a sincronização completa agora (calendário, cards, lutadores, previsões e resultados)
+      description: Existe só quando app.sync.manual-endpoint=true (padrão em desenvolvimento). Em produção fica desligado (RNF-11) e responde 404.
       responses:
         '200':
           description: Resumo da sincronização

@@ -68,6 +68,7 @@ Como dono do sistema, quero que os próximos eventos do UFC sejam buscados sozin
 | RNF-08 | Banco: H2 em desenvolvimento e testes; PostgreSQL em produção. Schema só por migração Flyway. |
 | RNF-09 | Sem segredos no repositório. |
 | RNF-10 | Aviso visível de que as chances são estimativas e de jogo responsável. |
+| RNF-11 | Em produção o endpoint de sincronização manual (`POST /api/sync`) fica desligado: só o agendador sincroniza, para ninguém de fora disparar centenas de chamadas à ESPN. |
 
 ## Definition of Done
 Uma tarefa está pronta quando:

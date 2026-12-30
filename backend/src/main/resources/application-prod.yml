@@ -1,3 +1,7 @@
+springdoc:
+  swagger-ui:
+    enabled: false
+
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/ufc}
@@ -8,5 +12,7 @@ spring:
       enabled: false
 
 app:
+  sync:
+    manual-endpoint: false
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:8081}

@@ -24,6 +24,7 @@ Igual ao protótipo:
 - Cabeçalho: nome, data, local, horários (Brasília), aviso de estimativas, glossário recolhível, índice de lutas (chips).
 - Seções "Card principal" e "Preliminares".
 - Cartão da luta: categoria, nº de rounds, ordem; foto (56 px, borda vermelha A / azul B), nome, cartel, apelido, país; tabela resumo com a opção mais provável de cada tipo, selo "mais segura" e botão "+ Apostar"; abas Vencedor · Método de vitória · Total de rounds · Vai para a decisão? · Round da vitória · Estatísticas.
+- Aba Estatísticas: dados da ESPN (cartel, idade, altura, envergadura, base, vitórias e derrotas por método, golpes significativos e quedas por luta, precisão, knockdowns, tentativas de finalização, nº de lutas com estatística) e as últimas 3 lutas. Difere do protótipo, que usava médias por minuto do ufc.com.br.
 - Cada aba: título com selo de confiança, explicação, tabela de opções (opção, barra, chance, odd justa, botão), avaliação em texto.
 - Luta encerrada: faixa com o resultado ("Garcia venceu por nocaute no 2º round, 2:42") e, em cada mercado, selo "Acertou" (verde) ou "Errou" (vermelho) na opção prevista.
 - Previsão congelada: selo "Previsão congelada em dd/mm hh:mm".

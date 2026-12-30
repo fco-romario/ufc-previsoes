@@ -12,6 +12,8 @@ no início do evento, registra resultados e mede a taxa de acerto.
 - Backend: `cd backend && mvn verify` (testes) · `mvn spring-boot:run` (porta 8080).
 - Frontend (Git Bash): `export PATH="$APPDATA/nvm/v22.23.1:$PATH"` antes de `npm test` / `npm start` (porta 4300).
   Nunca trocar a versão global do Node (`nvm use`): outros projetos da máquina dependem dela.
+- Máquina com pouca memória livre: se a JVM dos testes cair, use `mvn verify -DargLine="-Xmx384m"`.
+  Se o `ng serve` cair, rode `npm run build` e sirva `dist/frontend/browser` com proxy de `/api`.
 
 ## Regras de trabalho
 - Spec antes do código: comportamento novo ou diferente → atualizar `docs/specs/` primeiro.

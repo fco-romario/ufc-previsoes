@@ -38,6 +38,7 @@ app:
     timeout-seconds: 10
     max-requests-per-second: 4
   sync:
+    manual-endpoint: true
     enabled: true
     run-on-startup: true
     upcoming-events: 4
