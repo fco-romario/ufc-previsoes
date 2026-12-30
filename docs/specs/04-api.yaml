@@ -1,0 +1,216 @@
+openapi: 3.1.0
+info:
+  title: UFC Previsões API
+  version: 1.0.0
+  description: >
+    API do sistema de previsões do UFC. Rótulos exibidos ao usuário (label) vêm em português;
+    chaves, campos e enums em inglês. Erros seguem Problem Details (RFC 9457).
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/events:
+    get:
+      summary: Lista eventos
+      parameters:
+        - name: scope
+          in: query
+          required: false
+          schema: { type: string, enum: [upcoming, past], default: upcoming }
+      responses:
+        '200':
+          description: Eventos ordenados por data (upcoming crescente, past decrescente)
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/EventSummary' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/events/{id}:
+    get:
+      summary: Detalhe do evento com lutas, previsões, resultados e avaliações
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: Evento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/performance:
+    get:
+      summary: Taxa de acerto das previsões por tipo de aposta
+      responses:
+        '200':
+          description: Desempenho
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Performance' }
+  /api/sync:
+    post:
+      summary: Roda a sincronização completa agora (calendário, cards, lutadores, previsões e resultados)
+      responses:
+        '200':
+          description: Resumo da sincronização
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SyncSummary' }
+        '502': { $ref: '#/components/responses/SourceUnavailable' }
+components:
+  responses:
+    BadRequest:
+      description: Parâmetro inválido
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    NotFound:
+      description: Recurso não encontrado
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+    SourceUnavailable:
+      description: A fonte de dados (ESPN) não respondeu
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+    EventStatus: { type: string, enum: [SCHEDULED, IN_PROGRESS, COMPLETED, CANCELED] }
+    EventSummary:
+      type: object
+      required: [id, name, startsAt, status, fightCount]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        startsAt: { type: string, format: date-time }
+        venue: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/EventStatus' }
+        fightCount: { type: integer }
+        mainEvent: { type: [string, 'null'], description: 'Ex.: "Yair Rodriguez x Steve Garcia"' }
+    EventDetail:
+      allOf:
+        - $ref: '#/components/schemas/EventSummary'
+        - type: object
+          required: [fights]
+          properties:
+            syncedAt: { type: [string, 'null'], format: date-time }
+            fights: { type: array, items: { $ref: '#/components/schemas/Fight' } }
+    Fight:
+      type: object
+      required: [id, weightClass, scheduledRounds, boutOrder, cardSegment, status, fighterA, fighterB]
+      properties:
+        id: { type: integer, format: int64 }
+        weightClass: { type: string }
+        scheduledRounds: { type: integer }
+        boutOrder: { type: integer }
+        cardSegment: { type: string, enum: [MAIN, PRELIMS] }
+        status: { $ref: '#/components/schemas/EventStatus' }
+        fighterA: { $ref: '#/components/schemas/Fighter' }
+        fighterB: { $ref: '#/components/schemas/Fighter' }
+        result: { oneOf: [ { $ref: '#/components/schemas/Result' }, { type: 'null' } ] }
+        prediction: { oneOf: [ { $ref: '#/components/schemas/Prediction' }, { type: 'null' } ] }
+        evaluations: { type: array, items: { $ref: '#/components/schemas/Evaluation' } }
+    Fighter:
+      type: object
+      required: [id, name, wins, losses, draws]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        nickname: { type: [string, 'null'] }
+        country: { type: [string, 'null'] }
+        photoUrl: { type: [string, 'null'] }
+        stance: { type: [string, 'null'] }
+        age: { type: [integer, 'null'] }
+        heightCm: { type: [integer, 'null'] }
+        reachCm: { type: [integer, 'null'] }
+        wins: { type: integer }
+        losses: { type: integer }
+        draws: { type: integer }
+        koWins: { type: integer }
+        subWins: { type: integer }
+        decisionWins: { type: integer }
+        koLosses: { type: integer }
+        subLosses: { type: integer }
+        fightsWithStats: { type: integer }
+        sigStrikesLandedPerFight: { type: [number, 'null'] }
+        sigStrikeAccuracy: { type: [number, 'null'], description: '0–100' }
+        knockdownsPerFight: { type: [number, 'null'] }
+        takedownsPerFight: { type: [number, 'null'] }
+        takedownAccuracy: { type: [number, 'null'], description: '0–100' }
+        subAttemptsPerFight: { type: [number, 'null'] }
+        recentResults: { type: array, items: { $ref: '#/components/schemas/RecentResult' } }
+    RecentResult:
+      type: object
+      properties:
+        result: { type: string, enum: [W, L, D, NC] }
+        opponent: { type: string }
+        method: { type: [string, 'null'] }
+        date: { type: [string, 'null'], format: date }
+    Result:
+      type: object
+      required: [winner]
+      properties:
+        winner: { type: string, enum: [A, B, DRAW, NO_CONTEST] }
+        method: { type: [string, 'null'], enum: [KO_TKO, SUBMISSION, DECISION, OTHER, null] }
+        endRound: { type: [integer, 'null'] }
+        endClock: { type: [string, 'null'], description: 'mm:ss' }
+    Prediction:
+      type: object
+      required: [modelVersion, frozen, usedOdds, markets, reasons]
+      properties:
+        modelVersion: { type: string }
+        frozen: { type: boolean }
+        frozenAt: { type: [string, 'null'], format: date-time }
+        generatedAt: { type: string, format: date-time }
+        usedOdds: { type: boolean }
+        markets: { type: array, items: { $ref: '#/components/schemas/Market' } }
+        reasons:
+          type: object
+          description: Avaliação em texto por grupo (winner, method, rounds, decision, round)
+          additionalProperties: { type: array, items: { type: string } }
+    Market:
+      type: object
+      required: [key, group, label, options]
+      properties:
+        key: { type: string, description: 'WINNER, METHOD, HOW_ENDS, TOTAL_1_5, TOTAL_2_5, TOTAL_3_5, TOTAL_4_5, DECISION, ROUND' }
+        group: { type: string, enum: [winner, method, rounds, decision, round] }
+        label: { type: string, description: 'Ex.: "Total de rounds 1,5"' }
+        options: { type: array, items: { $ref: '#/components/schemas/MarketOption' } }
+    MarketOption:
+      type: object
+      required: [label, probability, side]
+      properties:
+        label: { type: string }
+        probability: { type: number, description: '0–100' }
+        fairOdds: { type: [number, 'null'] }
+        side: { type: string, enum: [A, B, N], description: 'Lutador da opção (N = nenhum)' }
+    Evaluation:
+      type: object
+      properties:
+        market: { type: string }
+        predictedOption: { type: string }
+        probability: { type: number }
+        hit: { type: boolean }
+    Performance:
+      type: object
+      required: [evaluatedFights, markets]
+      properties:
+        evaluatedFights: { type: integer }
+        markets:
+          type: array
+          items:
+            type: object
+            properties:
+              market: { type: string }
+              label: { type: string }
+              evaluated: { type: integer }
+              hits: { type: integer }
+              hitRate: { type: [number, 'null'], description: '0–100' }
+    SyncSummary:
+      type: object
+      properties:
+        events: { type: integer }
+        fights: { type: integer }
+        fighters: { type: integer }
+        predictions: { type: integer }
+        results: { type: integer }
+        frozen: { type: integer }

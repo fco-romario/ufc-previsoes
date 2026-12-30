@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UFC Dallas: Rodriguez vs. Garcia (16/01/2027) - Análise por tipo de aposta</title>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --card2: #13161c; --line: #2a2f3a; --text: #e8eaef; --muted: #9aa1ad;
+    --red: #d64545; --blue: #3d7bd9; --good: #3fb37f; --bad: #c95a5a; --warn: #d9a23d; --gray: #5b6270;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 28px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 2px 0; color: var(--muted); }
+  .aviso { background: #221d12; border: 1px solid #4a3a18; color: #e8d6a8; padding: 10px 14px; border-radius: 8px; margin-top: 14px; font-size: 13.5px; }
+  details.glossario { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-top: 14px; padding: 10px 14px; font-size: 14px; }
+  details.glossario summary { cursor: pointer; font-weight: 700; }
+  details.glossario dl { margin: 10px 0 0; }
+  details.glossario dt { font-weight: 700; margin-top: 10px; }
+  details.glossario dd { margin: 2px 0 0; color: #cfd3da; }
+  nav.indice { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 4px; }
+  nav.indice a { font-size: 12.5px; color: var(--text); text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  nav.indice a:hover { border-color: var(--muted); }
+  h2.secao { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 28px 0 10px; }
+  .luta { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 22px; overflow: hidden; scroll-margin-top: 10px; }
+  .luta-topo { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .luta-topo b { color: var(--text); }
+  .nomes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 16px; gap: 10px; }
+  .nome { font-size: 20px; font-weight: 700; }
+  .nome small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  .nome.a { color: #ff8a8a; }
+  .nome.b { color: #8ab4ff; text-align: right; }
+  .lutador { display: flex; align-items: center; gap: 12px; }
+  .lutador.b { flex-direction: row-reverse; }
+  .foto { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center top;
+          background: #252a34; border: 2px solid var(--red); display: flex; align-items: center; justify-content: center;
+          font-size: 18px; font-weight: 700; color: var(--text); }
+  .lutador.b .foto { border-color: var(--blue); }
+  .vs { color: var(--muted); font-weight: 700; }
+
+  /* resumo */
+  .resumo { padding: 0 16px 14px; }
+  .resumo table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--card2); border-radius: 8px; overflow: hidden; }
+  .resumo th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 7px 10px; font-weight: 600; }
+  .resumo td { padding: 6px 10px; border-top: 1px solid #222731; }
+  .resumo tr.destaque td { background: #15281f; }
+  .resumo tr.destaque td:first-child { box-shadow: inset 3px 0 0 var(--good); }
+
+  /* abas */
+  .abas { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .abas button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13.5px; padding: 9px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
+  .abas button:hover { color: var(--text); }
+  .abas button.ativa { color: var(--text); border-bottom-color: var(--good); font-weight: 600; }
+  .painel { display: none; padding: 14px 16px 18px; }
+  .painel.ativo { display: block; }
+  .painel h3 { margin: 0 0 4px; font-size: 16px; }
+  .painel .explica { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+
+  /* tabela de opções de aposta */
+  table.opcoes { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 12px; }
+  table.opcoes th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 8px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  table.opcoes td { padding: 7px 8px; border-bottom: 1px solid #222731; vertical-align: middle; }
+  table.opcoes td.num { white-space: nowrap; text-align: right; width: 90px; }
+  table.opcoes td.barra-cel { width: 38%; }
+  .mini { height: 10px; background: #252a34; border-radius: 5px; overflow: hidden; }
+  .mini div { height: 100%; border-radius: 5px; }
+  .mini .ca { background: var(--red); } .mini .cb { background: var(--blue); } .mini .cn { background: var(--gray); }
+  tr.top td:first-child { font-weight: 700; }
+  tr.top td:first-child::after { content: "mais provável"; margin-left: 8px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #062b1a; background: var(--good); padding: 1px 6px; border-radius: 4px; }
+  .confianca { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; vertical-align: 2px; }
+  .confianca.alta { background: var(--good); color: #062b1a; }
+  .confianca.media { background: var(--warn); color: #2b1d06; }
+  .confianca.baixa { background: var(--gray); color: #e8eaef; }
+  .avaliacao { background: var(--card2); border-left: 3px solid var(--good); border-radius: 6px; padding: 10px 12px; font-size: 14px; color: #d6d9df; }
+  .avaliacao b { color: var(--text); }
+  .avaliacao ul { margin: 4px 0 0; padding-left: 18px; }
+  .avaliacao li { margin: 3px 0; }
+
+  /* estatísticas */
+  table.stats { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.stats td { padding: 5px 8px; border-top: 1px solid #20242d; }
+  table.stats td.va { width: 35%; }
+  table.stats td.rot { text-align: center; color: var(--muted); font-size: 12.5px; width: 30%; }
+  table.stats td.vb { text-align: right; width: 35%; }
+  table.stats td.melhor { color: var(--good); font-weight: 700; }
+  .historico { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; font-size: 13px; }
+  .historico h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .historico ul { list-style: none; margin: 0; padding: 0; }
+  .historico li { padding: 2px 0; }
+  .historico .b-col { text-align: right; }
+  .r { display: inline-block; width: 20px; text-align: center; border-radius: 4px; font-weight: 700; font-size: 11.5px; margin-right: 6px; }
+  .historico .b-col .r { margin: 0 0 0 6px; }
+  .r.V { background: var(--good); color: #062b1a; }
+  .r.D { background: var(--bad); color: #2b0606; }
+  .r.E { background: #777; color: #111; }
+  .r.X { background: var(--warn); color: #2b1d06; }
+  /* layout: a coluna do meio continua centralizada como antes; a direita recebe o cupom */
+  .layout { display: grid; grid-template-columns: minmax(290px, 1fr) minmax(0, 1100px) minmax(300px, 1fr);
+            grid-template-areas: "esq centro dir"; align-items: start; }
+  .lateral-esquerda { grid-area: esq; min-width: 0; }
+  .centro { grid-area: centro; min-width: 0; }
+  .cupom { grid-area: dir; }
+
+  /* melhores escolhas (lateral esquerda) */
+  .melhores { position: sticky; top: 16px; margin: 28px 0 20px 20px; max-width: 360px; margin-left: auto; max-height: calc(100vh - 32px); overflow-y: auto;
+              background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; }
+  /* barra de rolagem discreta, no tom do tema escuro */
+  .melhores { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .melhores::-webkit-scrollbar { width: 8px; }
+  .melhores::-webkit-scrollbar-track { background: transparent; margin: 12px 0; }
+  .melhores::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; border: 2px solid var(--card); }
+  .melhores::-webkit-scrollbar-thumb:hover { background: var(--gray); }
+  .melhores-topo { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); z-index: 1; }
+  .melhores-topo h2 { margin: 0 0 2px; font-size: 15px; }
+  .melhores-topo p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 5px; }
+  .filtros button { font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+                    background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .filtros button:hover { color: var(--text); border-color: var(--muted); }
+  .filtros button.ativo { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  #melhores-lista ul { list-style: none; margin: 0; padding: 0; }
+  #melhores-lista li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 14px; border-top: 1px solid #222731; }
+  #melhores-lista li:first-child { border-top: 0; }
+  .melhor-txt { flex: 1; min-width: 0; }
+  .melhor-txt a { display: block; font-size: 11.5px; color: var(--muted); text-decoration: none; }
+  .melhor-txt a:hover { color: var(--text); }
+  .melhor-chance { display: block; font-size: 12px; color: var(--good); font-weight: 700; margin-top: 1px; }
+  .melhor-acao { flex: none; padding-top: 2px; }
+  .melhor-acao .apostar { min-width: 0; padding: 3px 8px; font-size: 11.5px; }
+  .melhores-vazio { color: var(--muted); padding: 12px 14px 4px; margin: 0; font-size: 12.5px; }
+  .melhores-sub { padding: 10px 14px 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--warn); }
+  .melhores-sub + ul li { opacity: .8; }
+
+  @media (max-width: 1250px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "esq dir" "centro dir"; }
+    .melhores { position: static; max-width: none; max-height: none; margin: 20px 20px 0; }
+    .cupom { margin-left: 0; }
+  }
+
+  /* botão de apostar */
+  td.acao { width: 1%; white-space: nowrap; text-align: right; }
+  .apostar { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+             background: transparent; color: var(--good); border: 1px solid var(--good); min-width: 86px; }
+  .apostar:hover { background: #15281f; }
+  .apostar.ativo { background: var(--good); color: #062b1a; }
+
+  /* cupom */
+  .cupom { position: sticky; top: 16px; margin: 28px 20px 20px 0; max-width: 360px; max-height: calc(100vh - 32px); overflow-y: auto;
+           background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; }
+  .cupom-topo { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line);
+                position: sticky; top: 0; background: var(--card); }
+  .cupom-topo h2 { margin: 0; font-size: 15px; }
+  .cupom-qtd { background: var(--good); color: #062b1a; font-weight: 700; font-size: 12px; border-radius: 999px; padding: 1px 8px; }
+  .cupom-vazio { color: var(--muted); padding: 14px; margin: 0; }
+  #cupom-lista { padding: 4px 0; }
+  .cupom-luta { display: block; padding: 8px 14px 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-decoration: none; }
+  .cupom-luta:hover { color: var(--text); }
+  #cupom-lista ul { list-style: none; margin: 0; padding: 0; }
+  #cupom-lista li { display: flex; gap: 8px; align-items: flex-start; padding: 7px 14px; border-top: 1px solid #222731; }
+  .cupom-item-txt { flex: 1; min-width: 0; }
+  .cupom-foto { flex: none; width: 46px; display: flex; justify-content: center; padding-top: 2px; }
+  .foto.foto-mini { width: 30px; height: 30px; border-width: 1.5px; font-size: 11px; }
+  .foto.cor-a { border-color: var(--red); }
+  .foto.cor-b { border-color: var(--blue); }
+  .duas-fotos { display: flex; }
+  .duas-fotos .foto-mini + .foto-mini { margin-left: -14px; }
+  .cupom-mercado { display: block; font-size: 11.5px; color: var(--muted); }
+  .cupom-num { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .cupom-remover { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
+  .cupom-remover:hover { color: var(--bad); }
+  .cupom-rodape { border-top: 1px solid var(--line); padding: 10px 14px 14px; background: var(--card2); }
+  .cupom-linha { display: flex; justify-content: space-between; padding: 2px 0; }
+  .cupom-linha span { color: var(--muted); }
+  .cupom-nota { font-size: 12px; color: #e8d6a8; margin: 8px 0 0; }
+  .cupom-limpar { margin-top: 10px; width: 100%; font: inherit; font-size: 13px; padding: 6px; border-radius: 6px; cursor: pointer;
+                  background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .cupom-limpar:hover { color: var(--text); border-color: var(--muted); }
+  .cupom-flutuante { display: none; }
+
+  /* telas estreitas: o cupom vai para o fim da página e aparece um atalho flutuante */
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 1fr; grid-template-areas: "esq" "centro" "dir"; }
+    .cupom { position: static; max-width: none; max-height: none; margin: 0 20px 40px; }
+    .cupom-flutuante { display: block; position: fixed; right: 16px; bottom: 16px; z-index: 10; background: var(--good); color: #062b1a;
+                       font-weight: 700; font-size: 13.5px; text-decoration: none; padding: 9px 14px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+    .cupom-flutuante span { background: #062b1a; color: var(--good); border-radius: 999px; padding: 0 7px; margin-left: 4px; }
+  }
+
+  .legenda { color: var(--muted); font-size: 13px; margin: 30px 0 40px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .legenda p { margin: 4px 0; }
+  @media (max-width: 640px) {
+    .nome { font-size: 16px; }
+    .foto { width: 44px; height: 44px; font-size: 15px; }
+    .lutador { gap: 8px; }
+    table.opcoes td.barra-cel { display: none; }
+    .historico { grid-template-columns: 1fr; }
+    .historico .b-col { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="lateral-esquerda">
+  <aside class="melhores" id="melhores">
+    <div class="melhores-topo">
+      <h2>Melhores escolhas</h2>
+      <p id="melhores-criterio"></p>
+      <div class="filtros" id="filtros"></div>
+    </div>
+    <div id="melhores-lista"></div>
+  </aside>
+</div>
+<div class="centro">
+<header>
+  <h1>UFC Fight Night: Rodriguez vs. Garcia</h1>
+  <p>Sábado, 16/01/2027 · American Airlines Center, Dallas (EUA)</p>
+  <p>Preliminares às 19h · Card principal às 22h (horário de Brasília)</p>
+  <div class="aviso">
+    As porcentagens são <b>estimativas minhas</b>, feitas a partir das estatísticas oficiais (ufc.com.br, consultadas em 30/12/2026) e do momento de cada lutador. Não são odds de casa de apostas nem previsão garantida.
+    Use a <b>odd justa</b> para comparar: só existe valor numa aposta se a casa pagar <b>mais</b> que a odd justa mostrada.
+    Aposte com responsabilidade.
+  </div>
+  <details class="glossario">
+    <summary>O que significa cada tipo de aposta (clique para abrir)</summary>
+    <dl>
+      <dt>1. Vencedor (moneyline)</dt>
+      <dd>Quem ganha a luta, de qualquer forma.</dd>
+      <dt>2. Método de vitória</dt>
+      <dd>Quem ganha <b>e como</b>: nocaute/nocaute técnico (KO/TKO), finalização (SUB) ou decisão dos juízes (DEC). Empate e desclassificação não entram.</dd>
+      <dt>3. Total de rounds (over/under)</dt>
+      <dd>Quanto tempo a luta dura, não importa quem vença. O ".5" significa a metade do round (2min30s):
+        <br><b>Over 1.5</b> = a luta passa de 2:30 do 2º round. <b>Under 1.5</b> = termina antes disso.
+        <br><b>Over 2.5</b> = a luta passa de 2:30 do 3º round (inclui ir para a decisão). <b>Under 2.5</b> = termina antes.
+        <br>Na luta principal (5 rounds) também existem as linhas 3.5 e 4.5.</dd>
+      <dt>4. A luta vai para a decisão?</dt>
+      <dd><b>Sim</b> = ninguém é nocauteado ou finalizado e os juízes decidem. <b>Não</b> = a luta termina antes do tempo.</dd>
+      <dt>5. Round da vitória</dt>
+      <dd>Quem vence e em qual round. A opção "por decisão" cobre a luta que vai até o fim.</dd>
+      <dt>Odd justa</dt>
+      <dd>É 1 dividido pela probabilidade. Exemplo: 50% de chance → odd justa 2,00. Se a casa paga 2,30, a aposta tem valor. Se paga 1,80, não tem.</dd>
+      <dt>Confiança</dt>
+      <dd><b>Alta</b> = o cenário mais provável tem 65% ou mais. <b>Média</b> = de 50% a 64%. <b>Baixa</b> = abaixo de 50% ou com muitos dados incertos.</dd>
+    </dl>
+  </details>
+  <nav class="indice" id="indice"></nav>
+</header>
+<main id="app"></main>
+</div>
+<aside class="cupom" id="cupom">
+  <div class="cupom-topo">
+    <h2>Minhas apostas</h2>
+    <span class="cupom-qtd" id="cupom-qtd">0</span>
+  </div>
+  <div id="cupom-lista"></div>
+  <div class="cupom-rodape" id="cupom-rodape" hidden></div>
+</aside>
+</div>
+<a class="cupom-flutuante" href="#cupom">Minhas apostas <span id="cupom-flutuante-qtd">0</span></a>
+
+<script>
+/*
+  Dados dos lutadores: páginas oficiais ufc.com.br (30/12/2026). Altura e envergadura em polegadas.
+  mercado.a / mercado.b = [% vence por KO/TKO, % vence por finalização, % vence por decisão]. A soma dos 6 valores é 100.
+  mercado.t = de cada 100 lutas que terminam antes do tempo, a fração que termina em cada round.
+  Todo o resto (vencedor, rounds, decisão, round da vitória) é calculado a partir desses números.
+*/
+const lutas = [
+  // ===================== CARD PRINCIPAL =====================
+  { card: "Card principal", ordem: "Luta principal", rounds: 5, peso: "Peso-pena (66 kg)",
+    a: { nome: "Yair Rodriguez", apelido: "El Pantera", origem: "Hidalgo del Parral, México", cartel: "21-5-0", idade: 34, alt: 71, env: 71, rank: "#8",
+         ko: 8, fin: 5, dec: 8, slpm: 4.65, sapm: 3.78, prec: 47, def: 53, td: 0.71, tdd: 59, sub: 0.64,
+         ult: [["V","Patricio Pitbull","Decisão unânime","12/04/25"],["V","Brian Ortega","Finalização","25/02/24"],["D","Alexander Volkanovski","Nocaute técnico R3","08/07/23"],["V","Josh Emmett","Finalização R2","11/02/23"]] },
+    b: { nome: "Steve Garcia", apelido: "Mean Machine", origem: "Albuquerque, EUA", cartel: "19-6-0", idade: 34, alt: 72, env: 75, rank: "#10",
+         ko: 15, fin: 0, dec: 4, slpm: 5.46, sapm: 2.22, prec: 49, def: 60, td: 0.77, tdd: 89, sub: 0.39,
+         ult: [["X","Diego Lopes","Nocaute técnico R2","14/06/26"],["V","David Onama","Nocaute técnico R1","01/11/25"],["V","Calvin Kattar","Decisão unânime","12/07/25"],["V","Kyle Nelson","Nocaute técnico R1","07/09/24"]] },
+    mercado: { a: [12, 9, 22], b: [30, 0, 27], t: [0.30, 0.25, 0.20, 0.15, 0.10] },
+    txt: {
+      vencedor: [
+        "Garcia apanha bem menos: sofre 2,22 golpes significativos por minuto, contra 3,78 de Yair, e defende 60% dos golpes, contra 53%.",
+        "Tem 4 polegadas (~10 cm) a mais de envergadura e muito poder: 15 das 19 vitórias foram por nocaute.",
+        "Yair tem o jogo mais variado e mais experiência contra a elite, mas a última luta registrada dele é de abril de 2025."
+      ],
+      metodo: [
+        "O cenário mais provável é <b>Garcia por nocaute</b>: 79% das vitórias dele foram assim e Yair defende só 53% dos golpes.",
+        "Garcia nunca venceu por finalização, então <b>finalização só é possível pelo lado de Yair</b> (5 vitórias assim, incluindo Ortega e Emmett).",
+        "Yair tem as 3 formas de vencer equilibradas. O caminho mais provável dele é a decisão, usando volume e chutes de longe por 5 rounds."
+      ],
+      rounds: [
+        "Luta de 5 rounds com dois atletas experientes. <b>Over 1.5 é a linha mais segura</b>: Yair raramente é nocauteado cedo e Garcia costuma estudar no início contra rivais do top 10.",
+        "As linhas 3.5 e 4.5 ficam perto de 50%, sem vantagem clara para nenhum lado.",
+        "Under só faz sentido apostando no poder de Garcia logo cedo."
+      ],
+      decisao: [
+        "Quase cara ou coroa. Os dois têm boa defesa e experiência em lutas longas, mas o poder de Garcia puxa para um nocaute.",
+        "Em lutas de 5 rounds o cansaço aumenta a chance de nocaute nos rounds finais."
+      ],
+      round: [
+        "Se houver nocaute de Garcia, os rounds 1 e 2 são os mais prováveis, quando ele está mais explosivo.",
+        "Rounds 4 e 5 favorecem Yair, que já fez várias lutas de 5 rounds."
+      ]
+    }
+  },
+  { card: "Card principal", ordem: "Coluta principal", rounds: 3, peso: "Peso meio-médio (77 kg)",
+    a: { nome: "Daniel Rodriguez", apelido: "D-Rod", origem: "Los Angeles, EUA", cartel: "20-6-0", idade: 39, alt: 73, env: 74, rank: "#15",
+         ko: 9, fin: 4, dec: 7, slpm: 7.19, sapm: 5.44, prec: 49, def: 57, td: 0.51, tdd: 64, sub: 0.08,
+         ult: [["D","Uros Medic","Nocaute técnico R1","01/08/26"],["D","Kevin Holland","Decisão unânime","19/07/25"],["D","Santiago Ponzinibbio","Nocaute técnico R3","03/05/25"]] },
+    b: { nome: "Roberto Soldić", apelido: "Robocop", origem: "Nova Bila, Bósnia", cartel: "22-4-0", idade: 31, alt: 70.5, env: 73, rank: "-",
+         ko: 18, fin: 1, dec: 3, slpm: 6.27, sapm: 1.80, prec: 58, def: 75, td: 3.00, tdd: null, sub: 0.00,
+         ult: [["V","Khaos Williams","Decisão unânime","03/10/26"]] },
+    mercado: { a: [8, 2, 15], b: [48, 2, 25], t: [0.50, 0.30, 0.20] },
+    txt: {
+      vencedor: [
+        "D-Rod vem de 3 derrotas seguidas, duas por nocaute, a mais recente em 30 segundos. Aos 39 anos, a resistência a golpes costuma cair.",
+        "Soldić é 8 anos mais novo, tem 18 vitórias por nocaute e defende 75% dos golpes.",
+        "Ressalva: Soldić tem só 1 luta no UFC, então as estatísticas dele têm pouca base."
+      ],
+      metodo: [
+        "<b>Soldić por nocaute é de longe o cenário mais provável</b>: 82% das vitórias dele foram assim, contra um rival nocauteado em 2 das últimas 3.",
+        "Soldić por decisão é a segunda opção: foi assim a estreia dele no UFC, contra Khaos Williams.",
+        "As chances de D-Rod passam por volume e decisão (7,19 golpes por minuto). Finalização é improvável dos dois lados."
+      ],
+      rounds: [
+        "<b>Over 1.5 (~61%) é a linha mais provável</b>: mesmo com o poder de Soldić, a única luta dele no UFC foi até o fim.",
+        "Under 2.5 (~54%) tem leve favoritismo. D-Rod caiu em 30 segundos na última luta e Soldić é um nocauteador de elite, mas a margem é pequena."
+      ],
+      decisao: [
+        "Tendência de <b>não</b> ir para a decisão, pela combinação de poder de Soldić com o queixo desgastado de D-Rod."
+      ],
+      round: [
+        "O 1º round é o mais provável para um nocaute de Soldić. D-Rod começa agressivo e se expõe."
+      ]
+    }
+  },
+  { card: "Card principal", ordem: "", rounds: 3, peso: "Peso meio-médio (77 kg)",
+    a: { nome: "Chidi Njokuani", apelido: "Bang Bang", origem: "Dallas, EUA (luta em casa)", cartel: "26-12-0", idade: 37, alt: 75, env: 80, rank: "-",
+         ko: 15, fin: 1, dec: 10, slpm: 5.78, sapm: 3.51, prec: 63, def: 57, td: 0.00, tdd: 76, sub: 0.12,
+         ult: [["V","Joel Álvarez","Decisão unânime","15/08/26"],["V","Carlos Leal","Decisão unânime","21/02/26"],["D","Jake Matthews","Finalização R1","12/07/25"]] },
+    b: { nome: "Ignacio Bahamondes", apelido: "La Jaula", origem: "Santiago, Chile", cartel: "18-7-0", idade: 29, alt: 75, env: 75.5, rank: "-",
+         ko: 11, fin: 2, dec: 5, slpm: 5.90, sapm: 3.93, prec: 46, def: 56, td: 0.00, tdd: 69, sub: 0.56,
+         ult: [["V","Muslim Salikhov","Decisão unânime","12/09/26"],["V","Tofiq Musayev","Decisão unânime","28/03/26"],["D","Rafael Fiziev","Decisão unânime","21/06/25"]] },
+    mercado: { a: [18, 0, 35], b: [16, 6, 25], t: [0.35, 0.35, 0.30] },
+    txt: {
+      vencedor: [
+        "Luta muito equilibrada: os dois vêm de 2 vitórias seguidas e têm volume de golpes parecido.",
+        "Njokuani acerta muito mais (63% contra 46%), tem ~11 cm a mais de envergadura e luta em casa, em Dallas.",
+        "Bahamondes é 8 anos mais novo, o que pesa no 3º round."
+      ],
+      metodo: [
+        "As 4 vitórias mais recentes dos dois foram por decisão. <b>Decisão é o caminho mais provável para ambos</b>.",
+        "Njokuani por finalização é praticamente impossível: só 1 em 26 vitórias.",
+        "Bahamondes tem chutes altos perigosos e é o único com ameaça real de finalização (0,56 tentativa a cada 15 min)."
+      ],
+      rounds: [
+        "<b>Over 1.5 é a leitura mais forte</b>. Os dois defendem 56-57% dos golpes e chegam ao 3º round com frequência.",
+        "Over 2.5 também é favorito, mas com margem menor."
+      ],
+      decisao: [
+        "<b>Sim</b> é o favorito: a luta é entre trocadores técnicos que vêm vencendo nos pontos."
+      ],
+      round: [
+        "Se terminar antes, qualquer round é possível. Njokuani foi finalizado no 1º round na última derrota, então um começo rápido de Bahamondes é o cenário de finalização mais provável."
+      ]
+    }
+  },
+  { card: "Card principal", ordem: "", rounds: 3, peso: "Peso meio-médio (77 kg)",
+    a: { nome: "Geoff Neal", apelido: "Handz of Steel", origem: "Austin, EUA", cartel: "16-8-0", idade: 35, alt: 71, env: 75, rank: "-",
+         ko: 10, fin: 2, dec: 4, slpm: 5.02, sapm: 5.50, prec: 51, def: 57, td: 0.54, tdd: 88, sub: 0.11,
+         ult: [["V","Uros Medic","Nocaute técnico R1","21/02/26"],["V","Carlos Prates","Nocaute técnico R1","16/08/25"],["V","Rafael dos Anjos","Nocaute técnico R1","26/10/24"]] },
+    b: { nome: "Chris Curtis", apelido: "Action Man", origem: "Cincinnati, EUA", cartel: "32-13-0", idade: 39, alt: 70, env: 75.5, rank: "-",
+         ko: 17, fin: 1, dec: 14, slpm: 5.52, sapm: 5.75, prec: 51, def: 54, td: 0.00, tdd: 65, sub: 0.00,
+         ult: [["V","Myktybek Orolbai","Decisão unânime","14/03/26"],["D","Max Griffin","Decisão dividida","12/07/25"],["V","Roman Kopylov","Nocaute técnico R3","11/01/25"]] },
+    mercado: { a: [30, 2, 32], b: [9, 0, 27], t: [0.45, 0.30, 0.25] },
+    txt: {
+      vencedor: [
+        "Neal vem de 3 nocautes seguidos no 1º round, contra rivais fortes como Carlos Prates e Rafael dos Anjos.",
+        "Curtis, aos 39 anos, sofre mais golpes (5,75 por minuto) e defende menos (54%).",
+        "Curtis é muito duro de nocautear e experiente (45 lutas), e pode levar a luta para a decisão."
+      ],
+      metodo: [
+        "Para Neal, nocaute e decisão estão praticamente empatados: ele vem nocauteando, mas Curtis quase nunca é nocauteado.",
+        "<b>Curtis por decisão</b> é o único caminho realista dele. Nenhum dos dois finaliza (Curtis não tem tentativas registradas).",
+        "Apostar em finalização nesta luta não faz sentido."
+      ],
+      rounds: [
+        "<b>Over 1.5 é a leitura mais forte</b>. Os 3 nocautes recentes de Neal foram no 1º round, mas Curtis aguenta muita pancada.",
+        "Over 2.5 (~64%) também é favorito, mas um nocaute de Neal no 1º round derruba as duas linhas."
+      ],
+      decisao: [
+        "Leve favoritismo para <b>Sim</b>, pela resistência de Curtis. Um nocaute de Neal no 1º round é o principal risco."
+      ],
+      round: [
+        "Se Neal nocautear, o 1º round é o mais provável: é o padrão das últimas 3 vitórias dele."
+      ]
+    }
+  },
+  { card: "Card principal", ordem: "", rounds: 3, peso: "Peso-leve (70 kg)",
+    a: { nome: "Diego Ferreira", apelido: "", origem: "Terra Nova, Brasil", cartel: "20-7-0", idade: 41, alt: 69, env: 74, rank: "-",
+         ko: 5, fin: 7, dec: 8, slpm: 4.95, sapm: 3.58, prec: 41, def: 57, td: 1.08, tdd: 58, sub: 0.50,
+         ult: [["V","Billy Quarantillo","Decisão unânime","08/08/26"],["X","Alexander Hernandez","Nocaute técnico R2","13/09/25"],["X","Grant Dawson","Decisão unânime","19/01/25"]] },
+    b: { nome: "MarQuel Mederos", apelido: "", origem: "Denver, EUA", cartel: "12-1-1", idade: 29, alt: 70, env: 69.5, rank: "-",
+         ko: 7, fin: 0, dec: 5, slpm: 5.94, sapm: 5.21, prec: 60, def: 52, td: 0.21, tdd: 81, sub: 0.00,
+         ult: [["V","Mason Jones","Nocaute técnico R2","22/08/26"],["E","Chris Padilla","Decisão majoritária","11/04/26"],["V","Mark Choinski","Decisão unânime","07/06/25"],["V","Austin Hubbard","Decisão dividida","29/03/25"]] },
+    mercado: { a: [4, 10, 21], b: [20, 0, 45], t: [0.30, 0.35, 0.35] },
+    txt: {
+      vencedor: [
+        "Mederos tem 12 anos a menos (29 contra 41) e não perde há 5 lutas.",
+        "Ele acerta 60% dos golpes e dá mais volume em pé.",
+        "Ferreira tem chance se encurtar a distância e levar para o chão."
+      ],
+      metodo: [
+        "<b>Mederos por decisão</b> é o cenário mais provável: 4 das últimas 5 lutas dele foram até o fim.",
+        "Mederos nunca venceu por finalização. Ferreira tem 7 finalizações, e esse é o melhor caminho do brasileiro.",
+        "Mederos por nocaute é possível (7 nocautes), contra um rival de 41 anos."
+      ],
+      rounds: [
+        "<b>Over 1.5 é a leitura mais forte</b>. Os dois são duros e Mederos costuma ir longe.",
+        "Over 2.5 também é favorito."
+      ],
+      decisao: [
+        "<b>Sim</b> é o favorito claro. Mederos defende 81% das quedas, o que dificulta a finalização de Ferreira."
+      ],
+      round: [
+        "Se terminar antes, os rounds 2 e 3 são mais prováveis, quando a diferença de idade aparece no cardio."
+      ]
+    }
+  },
+  { card: "Card principal", ordem: "", rounds: 3, peso: "Peso-leve (70 kg)",
+    a: { nome: "Magomed Zaynukov", apelido: "Wild Chanko", origem: "Chanko, Rússia", cartel: "9-0-0", idade: 31, alt: 70, env: 68.5, rank: "-",
+         ko: 5, fin: 0, dec: 4, slpm: 10.30, sapm: 2.93, prec: 60, def: 62, td: 2.00, tdd: 86, sub: 0.00,
+         ult: [["V","Damian Rzepecki","Decisão unânime","25/07/26"],["V","Lucas Caldas","Decisão unânime (Contender Series)","07/10/25"]] },
+    b: { nome: "Piero Guaylupo", apelido: "", origem: "Piura, Peru", cartel: "1-0-0*", idade: 21, alt: 68, env: 68.5, rank: "-",
+         ko: 0, fin: 0, dec: 0, slpm: 13.93, sapm: 17.67, prec: 67, def: 30, td: 0.00, tdd: 100, sub: 0.00,
+         ult: [] },
+    mercado: { a: [30, 4, 42], b: [12, 4, 8], t: [0.40, 0.35, 0.25] },
+    txt: {
+      vencedor: [
+        "Zaynukov está invicto (9-0), dá um volume altíssimo (10,3 golpes por minuto) e defende 62% dos golpes.",
+        "Guaylupo tem só 21 anos e a página oficial mostra dados incompletos (*cartel 1-0, sem método de vitória).",
+        "Ressalva: os números de Guaylupo vêm de amostra mínima."
+      ],
+      metodo: [
+        "<b>Zaynukov por decisão</b> é o cenário mais provável: as 2 últimas lutas dele foram até o fim, com volume enorme.",
+        "Zaynukov por nocaute vem logo atrás: 5 das 9 vitórias e um rival que defende só 30% dos golpes.",
+        "Zaynukov nunca finalizou ninguém. A única chance real de Guaylupo é um nocaute de surpresa."
+      ],
+      rounds: [
+        "<b>Over 1.5 é a leitura mais forte</b>. Zaynukov costuma vencer acumulando golpes, sem pressa.",
+        "Over 2.5 é quase 50/50, pela chance de Guaylupo não aguentar o ritmo."
+      ],
+      decisao: [
+        "Cara ou coroa. Os dados de Guaylupo são incompletos, então esta é uma aposta de baixa confiança."
+      ],
+      round: [
+        "Se Zaynukov nocautear, os rounds 1 e 2 são os mais prováveis, quando o volume dele quebra o rival."
+      ]
+    }
+  },
+  // ===================== PRELIMINARES =====================
+  { card: "Preliminares", ordem: "", rounds: 3, peso: "Peso-pesado (120 kg)",
+    a: { nome: "Steven Asplund", apelido: "Concrete", origem: "Edina, EUA", cartel: "8-2-0", idade: 28, alt: 77, env: 78, rank: "-",
+         ko: 6, fin: 0, dec: 2, slpm: 7.88, sapm: 5.25, prec: 53, def: 48, td: 0.00, tdd: 100, sub: 0.38,
+         ult: [["V","Guilherme Pat","Decisão unânime","08/08/26"],["D","Vitor Petrino","Decisão unânime","14/03/26"],["V","Sean Sharaf","Nocaute técnico R2","13/12/25"]] },
+    b: { nome: "Gökhan Saricam", apelido: "", origem: "Bélgica", cartel: "12-2-0", idade: 35, alt: 75, env: 75.5, rank: "-",
+         ko: 9, fin: 0, dec: 3, slpm: 5.87, sapm: 6.18, prec: 47, def: 38, td: 0.00, tdd: 100, sub: 0.00,
+         ult: [["X","Tanner Boser","Nocaute técnico R2","18/04/26"]] },
+    mercado: { a: [38, 2, 20], b: [28, 0, 12], t: [0.50, 0.30, 0.20] },
+    txt: {
+      vencedor: [
+        "Asplund é 7 anos mais novo, mais alto, tem ~6 cm a mais de envergadura e dá mais volume.",
+        "Saricam defende só 38% dos golpes, número baixo para um peso-pesado.",
+        "Saricam tem 9 nocautes. No peso-pesado, um golpe muda tudo."
+      ],
+      metodo: [
+        "<b>Asplund por nocaute</b> é o cenário mais provável: 6 nocautes e um rival com defesa fraca.",
+        "Saricam por nocaute é a segunda opção, já que os dois sofrem mais de 5 golpes por minuto.",
+        "Finalização é quase impossível: nenhum dos dois tenta quedas (média 0,00)."
+      ],
+      rounds: [
+        "<b>Under 2.5 é favorito</b>. São dois pesados que trocam muito e defendem pouco.",
+        "Over 1.5 fica perto de 50%. As 2 últimas lutas de Asplund foram por decisão, o que segura um pouco o under."
+      ],
+      decisao: [
+        "<b>Não</b> é o favorito: é peso-pesado com dois nocauteadores e defesa baixa."
+      ],
+      round: [
+        "O 1º round é o mais provável para o nocaute, quando os dois estão inteiros e trocando com força total."
+      ]
+    }
+  },
+  { card: "Preliminares", ordem: "", rounds: 3, peso: "Peso-médio (84 kg)",
+    a: { nome: "Gilbert Urbina", apelido: "The RGV Bad Boy", origem: "EUA", cartel: "8-5-0", idade: 30, alt: 69, env: 75, rank: "-",
+         ko: 3, fin: 2, dec: 3, slpm: 6.68, sapm: 4.72, prec: 58, def: 48, td: 2.73, tdd: null, sub: 0.68,
+         ult: [["V","Cepo","Nocaute técnico R1","01/08/26"],["D","Uros Medic","Nocaute técnico R1","09/08/25"],["V","Radtke","Nocaute técnico R1","03/02/24"]] },
+    b: { nome: "Robert Valentin", apelido: "Robzilla", origem: "Zurique, Suíça", cartel: "13-6-0", idade: 31, alt: 74, env: 77, rank: "-",
+         ko: 3, fin: 9, dec: 1, slpm: 1.15, sapm: 2.37, prec: 55, def: 33, td: 1.01, tdd: 52, sub: 2.54,
+         ult: [["V","Todorović","Finalização (guilhotina) R1","01/08/26"],["V","Leblanc","Finalização (mata-leão) R1","18/04/26"],["D","Gautier","Nocaute técnico R1","19/07/25"],["D","Finney","Decisão unânime","05/04/25"]] },
+    mercado: { a: [30, 3, 22], b: [5, 30, 10], t: [0.55, 0.30, 0.15] },
+    txt: {
+      vencedor: [
+        "Choque de estilos: Urbina é trocador de alto volume e Valentin é finalizador (9 das 13 vitórias).",
+        "Valentin defende só 33% dos golpes e já foi nocauteado recentemente.",
+        "Se Valentin levar a luta para o chão, vira favorito."
+      ],
+      metodo: [
+        "Os dois cenários mais prováveis são <b>Urbina por nocaute</b> e <b>Valentin por finalização</b>, quase empatados.",
+        "Valentin vem de 2 finalizações seguidas no 1º round e tenta 2,54 finalizações a cada 15 minutos, um número altíssimo.",
+        "Valentin por decisão é improvável: só 1 das 13 vitórias dele foi nos pontos."
+      ],
+      rounds: [
+        "<b>Under 2.5 (~63%) é a leitura mais forte</b>: 6 das últimas 7 lutas dos dois terminaram no 1º round.",
+        "A linha 1.5 fica praticamente em 50/50, então tem pouco valor apostar nela."
+      ],
+      decisao: [
+        "<b>Não</b> é o favorito claro: um nocauteador contra um finalizador, os dois com defesas fracas."
+      ],
+      round: [
+        "O 1º round concentra a maior parte das chances, tanto para o nocaute de Urbina quanto para a finalização de Valentin."
+      ]
+    }
+  },
+  { card: "Preliminares", ordem: "", rounds: 3, peso: "Peso-pesado (120 kg)",
+    a: { nome: "Ryan Spann", apelido: "Superman", origem: "Memphis, EUA", cartel: "24-12-0", idade: 35, alt: 77, env: 79, rank: "-",
+         ko: 7, fin: 14, dec: 3, slpm: 3.06, sapm: 4.16, prec: 40, def: 42, td: 1.14, tdd: 51, sub: 1.71,
+         ult: [["V","Mario Pinto","Nocaute técnico R2","05/09/26"],["V","Marcus Buchecha","Nocaute técnico R2","25/04/26"],["V","Lukasz Brzeski","Finalização R1","19/07/25"]] },
+    b: { nome: "Louie Sutherland", apelido: "Vanilla Gorilla", origem: "Londres, Inglaterra", cartel: "11-6-0", idade: 32, alt: 75, env: 76, rank: "-",
+         ko: 8, fin: 0, dec: 3, slpm: 1.80, sapm: 1.95, prec: 69, def: 35, td: 4.49, tdd: 33, sub: 0.00,
+         ult: [["D","José Montanha da Silva","Finalização (mata-leão) R1","08/08/26"],["V","Tai Tuivasa","Decisão unânime","02/05/26"],["D","Brando Peričić","Nocaute técnico R1","21/03/26"],["D","Valter Walker","Finalização (chave de calcanhar) R1","25/10/25"]] },
+    mercado: { a: [30, 30, 15], b: [17, 0, 8], t: [0.55, 0.30, 0.15] },
+    txt: {
+      vencedor: [
+        "Spann vem de 3 vitórias seguidas, todas antes do tempo. Sutherland perdeu 3 das últimas 4.",
+        "Spann tem mais alcance e muito mais experiência (36 lutas).",
+        "O caminho de Sutherland é o nocaute: tem 8 e acerta 69% dos golpes."
+      ],
+      metodo: [
+        "<b>Spann por nocaute e Spann por finalização estão empatados</b> como cenários mais prováveis.",
+        "Sutherland foi finalizado 2 vezes no 1º round recentemente e defende só 33% das quedas. Spann tem 14 finalizações na carreira.",
+        "Sutherland nunca finalizou ninguém. Se vencer, será quase certamente por nocaute."
+      ],
+      rounds: [
+        "<b>Under 2.5 é favorito</b>: 3 das 4 últimas lutas de Sutherland acabaram no 1º round.",
+        "Under 1.5 também tem chance acima de 50%."
+      ],
+      decisao: [
+        "<b>Não</b> é o favorito forte. Só 3 das 24 vitórias de Spann foram por decisão."
+      ],
+      round: [
+        "O 1º round é o mais provável, de preferência com Spann levando para o chão e finalizando."
+      ]
+    }
+  },
+  { card: "Preliminares", ordem: "", rounds: 3, peso: "Peso-mosca (57 kg)",
+    a: { nome: "Alden Coria", apelido: "Cobra", origem: "Morristown, EUA", cartel: "13-4-0", idade: 28, alt: 68, env: 67, rank: "-",
+         ko: 5, fin: 4, dec: 4, slpm: 3.84, sapm: 2.50, prec: 41, def: 68, td: 2.05, tdd: 53, sub: 1.36,
+         ult: [["D","Imanol Rodríguez","Nocaute técnico R1","03/10/26"],["V","Stewart Nicoll","Decisão unânime","18/07/26"],["V","Luis Gurule","Decisão unânime","21/02/26"],["V","Alessandro Costa","Nocaute técnico R3","16/09/25"]] },
+    b: { nome: "Michael Aljarouj", apelido: "The Soldier", origem: "Aleppo, Síria", cartel: "13-4-0", idade: 29, alt: 65, env: 66, rank: "-",
+         ko: 7, fin: 3, dec: 3, slpm: 0.67, sapm: 1.87, prec: 31, def: 43, td: 0.00, tdd: 63, sub: 1.00,
+         ult: [["X","Fabia Sintes","Decisão unânime","05/09/26"]] },
+    mercado: { a: [14, 10, 38], b: [12, 6, 20], t: [0.35, 0.35, 0.30] },
+    txt: {
+      vencedor: [
+        "Coria venceu 3 das últimas 4 no UFC, defende 68% dos golpes e dá mais volume (3,84 contra 0,67 por minuto).",
+        "Coria é ~8 cm mais alto e mistura quedas com finalizações.",
+        "Ressalva: Coria vem de nocaute sofrido e a página de Aljarouj se contradiz sobre a única luta dele no UFC."
+      ],
+      metodo: [
+        "<b>Coria por decisão</b> é o cenário mais provável: 2 das 3 vitórias recentes dele foram nos pontos.",
+        "Aljarouj tem 7 nocautes na carreira. O nocaute é o caminho mais provável dele, já que Coria acabou de ser nocauteado.",
+        "Finalização é possível para Coria, que tenta 1,36 finalização a cada 15 minutos."
+      ],
+      rounds: [
+        "<b>Over 1.5 é a leitura mais forte</b>. É peso-mosca, categoria com muitas lutas longas, e Coria defende bem.",
+        "Over 2.5 também é favorito."
+      ],
+      decisao: [
+        "<b>Sim</b> é o favorito, típico do peso-mosca."
+      ],
+      round: [
+        "Sem round dominante. Se acabar antes, qualquer round tem chance parecida."
+      ]
+    }
+  },
+  { card: "Preliminares", ordem: "", rounds: 3, peso: "Peso-pesado (120 kg)",
+    a: { nome: "Kennedy Nzechukwu", apelido: "African Savage", origem: "EUA", cartel: "14-7-1", idade: 34, alt: 77, env: 83, rank: "-",
+         ko: 10, fin: 1, dec: 3, slpm: 4.94, sapm: 4.55, prec: 47, def: 51, td: 0.49, tdd: 80, sub: 0.20,
+         ult: [["V","Gaziev","Nocaute técnico R1","22/08/26"],["E","Marcus Buchecha","Empate","14/12/25"],["V","Valter Walker","Finalização R1","12/07/25"]] },
+    b: { nome: "Elisha Ellison", apelido: "The Snack Panther", origem: "Seattle, EUA", cartel: "5-3-0", idade: 29, alt: 72, env: 78, rank: "-",
+         ko: 4, fin: 1, dec: 0, slpm: 3.61, sapm: 15.79, prec: 38, def: 34, td: 0.00, tdd: 100, sub: 0.00,
+         ult: [["D","Gable Steveson","Nocaute técnico R1","11/07/26"],["D","Brando Peričić","Nocaute técnico R1","27/09/25"]] },
+    mercado: { a: [55, 5, 20], b: [16, 1, 3], t: [0.65, 0.25, 0.10] },
+    txt: {
+      vencedor: [
+        "Nzechukwu tem ~13 cm a mais de altura e 83 polegadas (~211 cm) de envergadura, uma das maiores da divisão.",
+        "Ellison perdeu as 2 lutas no UFC por nocaute no 1º round e sofre 15,79 golpes por minuto.",
+        "Ellison só tem chance num golpe isolado: todas as 5 vitórias dele foram no 1º round."
+      ],
+      metodo: [
+        "<b>Nzechukwu por nocaute é o cenário mais provável do card inteiro</b>, perto de 55%.",
+        "Ellison nunca foi a uma decisão. Se ganhar, quase com certeza será por nocaute.",
+        "Finalização é improvável dos dois lados."
+      ],
+      rounds: [
+        "<b>Under 2.5 (~73%) é a leitura mais forte</b>. Todas as lutas de Ellison no UFC acabaram no 1º round, e Nzechukwu tem alcance enorme e poder.",
+        "Under 1.5 (~60%) também é favorito, com odd melhor e risco maior."
+      ],
+      decisao: [
+        "<b>Não</b> é favorito forte. É uma das apostas mais confiáveis do card."
+      ],
+      round: [
+        "<b>Nzechukwu no 1º round</b> é a opção mais provável da tabela de rounds."
+      ]
+    }
+  },
+  { card: "Preliminares", ordem: "", rounds: 3, peso: "Peso-palha feminino (52 kg)",
+    a: { nome: "Sam Hughes", apelido: "Sampage", origem: "Davenport, EUA", cartel: "11-7-0", idade: 34, alt: 65, env: 64, rank: "-",
+         ko: 2, fin: 4, dec: 5, slpm: 4.41, sapm: 4.69, prec: 48, def: 58, td: 1.12, tdd: 63, sub: 0.19,
+         ult: [["D","Piera Rodriguez","Decisão unânime","14/03/26"],["D","Bannon","Finalização R2","06/09/25"],["D","Bruna Luciano","Decisão dividida","15/03/25"]] },
+    b: { nome: "Karolina Kowalkiewicz", apelido: "", origem: "Łódź, Polônia", cartel: "16-10-0", idade: 39, alt: 63, env: 64, rank: "-",
+         ko: 1, fin: 3, dec: 12, slpm: 5.54, sapm: 5.77, prec: 43, def: 57, td: 0.36, tdd: 75, sub: 0.18,
+         ult: [["D","Polastri","Nocaute técnico R3","11/10/25"],["V","Gomes","Decisão unânime","09/11/24"],["V","Lucindo","Decisão unânime","04/05/24"]] },
+    mercado: { a: [4, 6, 35], b: [5, 3, 47], t: [0.30, 0.35, 0.35] },
+    txt: {
+      vencedor: [
+        "Hughes vem de 3 derrotas seguidas. Kowalkiewicz venceu 2 das últimas 3.",
+        "Kowalkiewicz dá mais volume e defende 75% das quedas, o que neutraliza a principal arma de Hughes.",
+        "Contra ela pesam os 39 anos e mais de 1 ano parada."
+      ],
+      metodo: [
+        "<b>Kowalkiewicz por decisão</b> é o cenário mais provável: 12 das 16 vitórias dela foram assim.",
+        "Hughes por decisão vem logo atrás. As duas são lutadoras de volume que vão longe.",
+        "Qualquer vitória antes do tempo tem chance baixa (menos de 10% em cada opção)."
+      ],
+      rounds: [
+        "<b>Over 1.5 e Over 2.5 são as leituras mais fortes do card</b>. É peso-palha feminino entre duas lutadoras que raramente terminam lutas."
+      ],
+      decisao: [
+        "<b>Sim</b> é favorito fortíssimo, cerca de 80%. É a aposta mais segura deste card."
+      ],
+      round: [
+        "A opção \"por decisão\" domina. Apostar num round específico aqui tem pouco valor."
+      ]
+    }
+  },
+  { card: "Preliminares", ordem: "", rounds: 3, peso: "Peso-galo (61 kg)",
+    a: { nome: "John Garza", apelido: "Mowgli", origem: "Dallas, EUA (luta em casa)", cartel: "6-2-0", idade: 23, alt: 68, env: null, rank: "-",
+         ko: 3, fin: 1, dec: 2, slpm: 5.47, sapm: 5.73, prec: 44, def: 36, td: 0.00, tdd: 77, sub: 0.00,
+         ult: [["D","Basharat","Decisão unânime","11/07/26"]] },
+    b: { nome: "Toshiomi Kazama", apelido: "", origem: "Ibaraki, Japão", cartel: "11-5-0", idade: 28, alt: 67, env: 69, rank: "-",
+         ko: 3, fin: 6, dec: 2, slpm: 1.49, sapm: 4.56, prec: 53, def: 38, td: 1.94, tdd: 67, sub: 0.97,
+         ult: [["D","Smith","Nocaute técnico R1","09/08/25"],["V","Grigoriou","Finalização R2","10/08/24"],["V","Armfield","Nocaute técnico R1","26/08/23"]] },
+    mercado: { a: [22, 2, 31], b: [8, 14, 23], t: [0.40, 0.35, 0.25] },
+    txt: {
+      vencedor: [
+        "Garza luta em casa, tem 23 anos e dá muito mais volume em pé (5,47 contra 1,49 golpes por minuto).",
+        "Kazama é perigoso no chão, mas Garza defende 77% das quedas.",
+        "Kazama vem de derrota por nocaute e está parado desde agosto de 2025."
+      ],
+      metodo: [
+        "<b>Garza por decisão</b> é o cenário mais provável, vencendo pelo volume em pé.",
+        "<b>Kazama por finalização</b> é o melhor caminho do japonês: 6 das 11 vitórias dele foram assim.",
+        "Garza por nocaute é real, porque Kazama defende só 38% dos golpes."
+      ],
+      rounds: [
+        "<b>Over 1.5 é favorito</b>, mas com margem pequena: os dois defendem mal (36% e 38%) e a luta tende a ser aberta.",
+        "Over 2.5 (~60%) tem leve favoritismo."
+      ],
+      decisao: [
+        "Leve favoritismo para <b>Sim</b>, mas é uma das lutas mais imprevisíveis do card."
+      ],
+      round: [
+        "Se acabar antes, o 1º round é um pouco mais provável: Kazama tem 6 vitórias no 1º round na carreira e Garza é agressivo no início."
+      ]
+    }
+  }
+];
+
+// Fotos oficiais (página do evento no ufc.com.br)
+const BASE_FOTO = "https://www.ufc.com.br/images/styles/";
+const CARD = "event_fight_card_upper_body_of_standing_athlete/s3/";
+const fotos = {
+  "Yair Rodriguez": CARD + "2025-04/RODRIGUEZ_YAIR_L_04-12.png?itok=JqQb9kBd",
+  "Steve Garcia": CARD + "2026-06/GARCIA_STEVE_R_06-14.png?itok=6FhRuQJa",
+  "Daniel Rodriguez": CARD + "2024-10/RODRIGUEZ_DANIEL_L_10-12.png?itok=Rs-3pge1",
+  "Roberto Soldić": CARD + "2026-10/SOLDIC_ROBERTO_L_10-03.png?itok=zMMnGKXc",
+  "Chidi Njokuani": CARD + "2026-08/NJOKUANI_CHIDI_L_08-15.png?itok=gkjvf1XA",
+  "Ignacio Bahamondes": CARD + "2025-06/BAHAMONDES_IGNACIO_R_06-21.png?itok=esmpCFCf",
+  "Geoff Neal": CARD + "2026-02/NEAL_GEOFF_L_02-21.png?itok=897uHteu",
+  "Chris Curtis": CARD + "2025-07/CURTIS_CHRIS_R_07-12.png?itok=pig__BmJ",
+  "Diego Ferreira": CARD + "2026-08/FERREIRA_DIEGO_L_08-08.png?itok=VaC_3lFI",
+  "MarQuel Mederos": CARD + "2026-04/MEDEROS_MARQUEL_R_04-11.png?itok=HESMG1Zj",
+  "Magomed Zaynukov": CARD + "2026-07/ZAYNUKOV_MAGOMED_L_07-25.png?itok=jpaCrWn8",
+  "Piero Guaylupo": CARD + "2026-09/GUAYLUPO_PIERO_R_09-22.png?itok=mlxhvkCZ",
+  "Steven Asplund": "inline/s3/2026-08/ASPLUND_STEVE_08-08.png?itok=CDQNxa3c",
+  "Gökhan Saricam": "inline/s3/2026-04/SARICAM_GOKHAN_04-18.png?itok=xqroIbED",
+  "Gilbert Urbina": CARD + "2024-02/URBINA_GILBERT_L_02-03.png?itok=ObjLiUvE",
+  "Robert Valentin": CARD + "2026-07/VALENTIN_ROBERT_R_08-01.png?itok=-0xSNlnc",
+  "Ryan Spann": CARD + "2025-07/SPANN_RYAN_L_07-19.png?itok=MFNmAqFo",
+  "Louie Sutherland": CARD + "2026-04/SUTHERLAND_LOUIE_R_05-02.png?itok=2WrWN3D0",
+  "Alden Coria": CARD + "2026-07/CORIA_ALDEN_L_07-18.png?itok=THZEMzKS",
+  "Michael Aljarouj": CARD + "2026-09/ALJAROUJ_MICHAEL_L_09-05.png?itok=6eoA2RZH",
+  "Kennedy Nzechukwu": CARD + "2026-08/NZECHUKWU_KENNEDY_L_08-22.png?itok=SlzyDcmM",
+  "Elisha Ellison": CARD + "2026-07/ELLISON_ELISHA_R_07-11.png?itok=RZifvGjl",
+  "Sam Hughes": CARD + "2024-02/HUGHES_SAM_L_02-24.png?itok=VnUkusBq",
+  "Karolina Kowalkiewicz": CARD + "2025-10/KOWALKIEWICZ_KAROLINA_R_10-11.png?itok=xJ2tlBc5",
+  "John Garza": CARD + "2026-07/GARZA_JOHN_R_07-11.png?itok=p4OW6xw7",
+  "Toshiomi Kazama": CARD + "2025-08/KAZAMA_TOSHIOMI_R_08-09.png?itok=G6ZMRsuc"
+};
+const iniciais = n => n.split(" ").map(p => p[0]).slice(0, 2).join("");
+// Se a foto não carregar, mostra as iniciais no lugar
+function trocarPorIniciais(img) {
+  const d = document.createElement("div");
+  d.className = img.className;
+  d.textContent = img.dataset.ini;
+  img.replaceWith(d);
+}
+// Miniatura pequena para o cupom. lado "a" = borda vermelha, "b" = azul.
+function fotoMini(f, lado) {
+  const caminho = fotos[f.nome];
+  const cls = `foto foto-mini cor-${lado}`;
+  return caminho
+    ? `<img class="${cls}" src="${BASE_FOTO + caminho}" alt="${esc(f.nome)}" title="${esc(f.nome)}" data-ini="${esc(iniciais(f.nome))}" onerror="trocarPorIniciais(this)">`
+    : `<div class="${cls}" title="${esc(f.nome)}">${esc(iniciais(f.nome))}</div>`;
+}
+// Foto do lutador da aposta. Se a aposta não é de um lutador (over/under, decisão), mostra os dois.
+function miniaturaAposta(lutaIdx, opcao) {
+  const l = lutas[lutaIdx];
+  const ehDe = f => opcao.startsWith(f.nome) || opcao.startsWith(sobrenome(f.nome) + " ");
+  return ehDe(l.a) ? fotoMini(l.a, "a")
+    : ehDe(l.b) ? fotoMini(l.b, "b")
+    : `<span class="duas-fotos">${fotoMini(l.a, "a")}${fotoMini(l.b, "b")}</span>`;
+}
+function blocoLutador(f, lado) {
+  const caminho = fotos[f.nome];
+  const foto = caminho
+    ? `<img class="foto" src="${BASE_FOTO + caminho}" alt="${esc(f.nome)}" data-ini="${esc(iniciais(f.nome))}" loading="lazy" onerror="trocarPorIniciais(this)">`
+    : `<div class="foto">${esc(iniciais(f.nome))}</div>`;
+  return `<div class="lutador ${lado}">${foto}<div class="nome ${lado}">${esc(f.nome)}<small>${f.cartel} · ${f.apelido ? "“" + esc(f.apelido) + "” · " : ""}${esc(f.origem)}</small></div></div>`;
+}
+
+// ===================== CÁLCULOS =====================
+function calcular(l) {
+  const [aKo, aSub, aDec] = l.mercado.a, [bKo, bSub, bDec] = l.mercado.b;
+  const pA = aKo + aSub + aDec, pB = bKo + bSub + bDec;
+  const dec = aDec + bDec;
+  const finA = aKo + aSub, finB = bKo + bSub, fin = finA + finB;
+  const t = l.mercado.t;
+  // Chance de a luta terminar antes do tempo em cada round
+  const porRound = t.map(f => fin * f);
+  // Linhas de over/under: under X.5 = termina antes da metade do round X+1
+  const linhas = l.rounds === 5 ? [1.5, 2.5, 3.5, 4.5] : [1.5, 2.5];
+  const ou = linhas.map(x => {
+    const cheios = Math.floor(x);
+    let under = 0;
+    for (let i = 0; i < cheios; i++) under += porRound[i];
+    under += porRound[cheios] * 0.5;
+    return { linha: x, under, over: 100 - under };
+  });
+  const roundA = t.map(f => finA * f), roundB = t.map(f => finB * f);
+  return { pA, pB, dec, fin, ou, roundA, roundB, aKo, aSub, aDec, bKo, bSub, bDec };
+}
+
+const fmtPct = p => Math.round(p) + "%";
+const oddJusta = p => p <= 0.5 ? "-" : (100 / p).toFixed(2).replace(".", ",");
+function confianca(p) {
+  if (p >= 65) return '<span class="confianca alta">confiança alta</span>';
+  if (p >= 50) return '<span class="confianca media">confiança média</span>';
+  return '<span class="confianca baixa">confiança baixa</span>';
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const sobrenome = n => n.split(" ").slice(-1)[0];
+
+const mercadoOU = linha => `Total de rounds ${String(linha).replace(".", ",")}`;
+
+// Botão que adiciona a opção ao cupom. luta = índice da luta, mercado = tipo de aposta.
+// O rótulo já vem escapado (esc), então pode ir direto no atributo.
+function botaoApostar(luta, mercado, o) {
+  return `<button class="apostar" data-luta="${luta}" data-mercado="${esc(mercado)}" data-opcao="${o.rotulo}" data-p="${o.p}">+ Apostar</button>`;
+}
+
+// opcoes: [{rotulo, p, cor: 'a'|'b'|'n'}]
+// Todas as opções de aposta da página, usadas na lista de melhores escolhas.
+const todasOpcoes = [];
+function tabelaOpcoes(opcoes, maxBarra, luta, mercado) {
+  opcoes.forEach(o => todasOpcoes.push({ luta, mercado, rotulo: o.rotulo, p: o.p }));
+  const max = Math.max(...opcoes.map(o => o.p));
+  const escala = maxBarra || max;
+  return `<table class="opcoes"><thead><tr><th>Opção</th><th class="barra-cel"></th><th style="text-align:right">Chance</th><th style="text-align:right">Odd justa</th><th></th></tr></thead><tbody>` +
+    opcoes.map(o => `<tr class="${o.p === max ? "top" : ""}">
+      <td>${o.rotulo}</td>
+      <td class="barra-cel"><div class="mini"><div class="c${o.cor}" style="width:${Math.max(2, o.p / escala * 100)}%"></div></div></td>
+      <td class="num">${fmtPct(o.p)}</td>
+      <td class="num">${oddJusta(o.p)}</td>
+      <td class="acao">${botaoApostar(luta, mercado, o)}</td></tr>`).join("") + `</tbody></table>`;
+}
+const avaliacao = itens => `<div class="avaliacao"><b>Avaliação:</b><ul>${itens.map(i => `<li>${i}</li>`).join("")}</ul></div>`;
+
+// ===================== ESTATÍSTICAS =====================
+const stats = [
+  ["Cartel (V-D-E)", "cartel", null, v => v],
+  ["Ranking na divisão", "rank", null, v => v],
+  ["Idade", "idade", false, v => v + " anos"],
+  ["Altura", "alt", true, v => Math.round(v * 2.54) + " cm"],
+  ["Envergadura", "env", true, v => Math.round(v * 2.54) + " cm"],
+  ["Vitórias por nocaute", "ko", true, v => v],
+  ["Vitórias por finalização", "fin", true, v => v],
+  ["Vitórias por decisão", "dec", null, v => v],
+  ["Golpes sig. acertados / min", "slpm", true, v => v.toFixed(2)],
+  ["Golpes sig. sofridos / min", "sapm", false, v => v.toFixed(2)],
+  ["Precisão de golpes", "prec", true, v => v + "%"],
+  ["Defesa de golpes", "def", true, v => v + "%"],
+  ["Quedas a cada 15 min", "td", true, v => v.toFixed(2)],
+  ["Defesa de quedas", "tdd", true, v => v + "%"],
+  ["Tentativas de finalização / 15 min", "sub", true, v => v.toFixed(2)]
+];
+function linhaStat([rot, k, maiorMelhor, fmt], a, b) {
+  const va = a[k], vb = b[k];
+  const ta = va == null ? "n/d" : fmt(va), tb = vb == null ? "n/d" : fmt(vb);
+  let ca = "", cb = "";
+  if (maiorMelhor !== null && va != null && vb != null && va !== vb) {
+    if (maiorMelhor ? va > vb : va < vb) ca = "melhor"; else cb = "melhor";
+  }
+  return `<tr><td class="va ${ca}">${esc(ta)}</td><td class="rot">${rot}</td><td class="vb ${cb}">${esc(tb)}</td></tr>`;
+}
+const rotuloResultado = { V: "V", D: "D", E: "E", X: "?" };
+function historico(lut, lado) {
+  if (!lut.ult.length) return `<div class="${lado}"><h4>${esc(lut.nome)}: últimas lutas (UFC)</h4><ul><li>Sem lutas registradas no UFC</li></ul></div>`;
+  const itens = lut.ult.map(([r, op, m, d]) => {
+    const tag = `<span class="r ${r}">${rotuloResultado[r]}</span>`;
+    const txt = `${esc(op)} · ${esc(m)} · ${esc(d)}`;
+    return lado === "b-col" ? `<li>${txt}${tag}</li>` : `<li>${tag}${txt}</li>`;
+  }).join("");
+  return `<div class="${lado}"><h4>${esc(lut.nome)}: últimas lutas (UFC)</h4><ul>${itens}</ul></div>`;
+}
+
+// ===================== RENDERIZAÇÃO =====================
+const app = document.getElementById("app");
+const indice = document.getElementById("indice");
+let secaoAtual = "";
+
+lutas.forEach((l, i) => {
+  const c = calcular(l);
+  const A = sobrenome(l.a.nome), B = sobrenome(l.b.nome);
+  const id = "luta" + i;
+  indice.insertAdjacentHTML("beforeend", `<a href="#${id}">${esc(A)} x ${esc(B)}</a>`);
+  if (l.card !== secaoAtual) {
+    secaoAtual = l.card;
+    app.insertAdjacentHTML("beforeend", `<h2 class="secao">${secaoAtual}</h2>`);
+  }
+
+  // --- opções de cada mercado ---
+  const opVencedor = [
+    { rotulo: esc(l.a.nome), p: c.pA, cor: "a" },
+    { rotulo: esc(l.b.nome), p: c.pB, cor: "b" }
+  ];
+  const opMetodo = [
+    { rotulo: `${esc(A)} por nocaute (KO/TKO)`, p: c.aKo, cor: "a" },
+    { rotulo: `${esc(A)} por finalização`, p: c.aSub, cor: "a" },
+    { rotulo: `${esc(A)} por decisão`, p: c.aDec, cor: "a" },
+    { rotulo: `${esc(B)} por nocaute (KO/TKO)`, p: c.bKo, cor: "b" },
+    { rotulo: `${esc(B)} por finalização`, p: c.bSub, cor: "b" },
+    { rotulo: `${esc(B)} por decisão`, p: c.bDec, cor: "b" }
+  ];
+  const opMetodoGeral = [
+    { rotulo: "Termina por nocaute (qualquer lutador)", p: c.aKo + c.bKo, cor: "n" },
+    { rotulo: "Termina por finalização (qualquer lutador)", p: c.aSub + c.bSub, cor: "n" },
+    { rotulo: "Vai para a decisão", p: c.dec, cor: "n" }
+  ];
+  const fimDoTempo = x => {
+    const r = Math.floor(x) + 1;
+    return `${r}º round, 2:30`;
+  };
+  const blocosOU = c.ou.map(o => `
+    <h3 style="margin-top:6px">Linha ${String(o.linha).replace(".", ",")} rounds</h3>
+    <p class="explica">Over = passa do ${fimDoTempo(o.linha)}. Under = termina antes disso.</p>
+    ${tabelaOpcoes([
+      { rotulo: `Over ${String(o.linha).replace(".", ",")}`, p: o.over, cor: "n" },
+      { rotulo: `Under ${String(o.linha).replace(".", ",")}`, p: o.under, cor: "n" }
+    ], 100, i, mercadoOU(o.linha))}`).join("");
+  const opDecisao = [
+    { rotulo: "Sim, vai para a decisão", p: c.dec, cor: "n" },
+    { rotulo: "Não, termina antes do tempo", p: c.fin, cor: "n" }
+  ];
+  const opRound = [];
+  c.roundA.forEach((p, r) => opRound.push({ rotulo: `${esc(A)} no ${r + 1}º round`, p, cor: "a" }));
+  c.roundB.forEach((p, r) => opRound.push({ rotulo: `${esc(B)} no ${r + 1}º round`, p, cor: "b" }));
+  opRound.push({ rotulo: `${esc(A)} por decisão`, p: c.aDec, cor: "a" });
+  opRound.push({ rotulo: `${esc(B)} por decisão`, p: c.bDec, cor: "b" });
+
+  // --- resumo: opção mais provável de cada mercado ---
+  const melhor = ops => ops.reduce((m, o) => o.p > m.p ? o : m);
+  const ouPrincipal = c.ou.map(o => o.over >= o.under
+      ? { rotulo: `Over ${String(o.linha).replace(".", ",")}`, p: o.over, chave: mercadoOU(o.linha) }
+      : { rotulo: `Under ${String(o.linha).replace(".", ",")}`, p: o.under, chave: mercadoOU(o.linha) });
+  const ouMelhor = melhor(ouPrincipal);
+  // chave = nome do mercado usado no cupom (o mesmo das abas, para os botões ficarem sincronizados)
+  const resumo = [
+    { mercado: "Vencedor", chave: "Vencedor", ...melhor(opVencedor) },
+    { mercado: "Método de vitória", chave: "Método de vitória", ...melhor(opMetodo) },
+    { mercado: "Total de rounds", ...ouMelhor },
+    { mercado: "Vai para a decisão?", chave: "Vai para a decisão?", ...melhor(opDecisao) },
+    { mercado: "Round da vitória", chave: "Round da vitória", ...melhor(opRound) }
+  ];
+  const maisSegura = melhor(resumo.filter(r => r.mercado !== "Round da vitória" && r.mercado !== "Método de vitória"));
+  const resumoHtml = `<div class="resumo"><table>
+    <thead><tr><th>Tipo de aposta</th><th>Opção mais provável</th><th style="text-align:right">Chance</th><th style="text-align:right">Odd justa</th><th></th></tr></thead><tbody>
+    ${resumo.map(r => `<tr class="${r === maisSegura ? "destaque" : ""}"><td>${r.mercado}${r === maisSegura ? ' <span class="confianca alta">mais segura</span>' : ""}</td><td>${r.rotulo}</td><td style="text-align:right">${fmtPct(r.p)}</td><td style="text-align:right">${oddJusta(r.p)}</td><td class="acao">${botaoApostar(i, r.chave, r)}</td></tr>`).join("")}
+    </tbody></table></div>`;
+
+  const paineis = [
+    ["vencedor", "Vencedor", `
+      <h3>Quem vence a luta ${confianca(Math.max(c.pA, c.pB))}</h3>
+      <p class="explica">Aposta simples: vale qualquer forma de vitória.</p>
+      ${tabelaOpcoes(opVencedor, 100, i, "Vencedor")}
+      ${avaliacao(l.txt.vencedor)}`],
+    ["metodo", "Método de vitória", `
+      <h3>Quem vence e como ${confianca(melhor(opMetodo).p)}</h3>
+      <p class="explica">Você acerta só se o vencedor <b>e</b> o método estiverem certos.</p>
+      ${tabelaOpcoes(opMetodo, 0, i, "Método de vitória")}
+      <h3 style="margin-top:6px">Como a luta termina (sem importar quem vence)</h3>
+      <p class="explica">Algumas casas oferecem o método sem escolher o lutador.</p>
+      ${tabelaOpcoes(opMetodoGeral, 100, i, "Como a luta termina")}
+      ${avaliacao(l.txt.metodo)}`],
+    ["rounds", "Total de rounds", `
+      <p class="explica">Luta de <b>${l.rounds} rounds</b> de 5 minutos. Não importa quem vence, só quanto tempo a luta dura. ${confianca(ouMelhor.p)}</p>
+      ${blocosOU}
+      ${avaliacao(l.txt.rounds)}`],
+    ["decisao", "Vai para a decisão?", `
+      <h3>A luta chega ao fim do ${l.rounds}º round? ${confianca(Math.max(c.dec, c.fin))}</h3>
+      <p class="explica">Sim = os juízes decidem. Não = nocaute, finalização ou interrupção antes do fim.</p>
+      ${tabelaOpcoes(opDecisao, 100, i, "Vai para a decisão?")}
+      ${avaliacao(l.txt.decisao)}`],
+    ["round", "Round da vitória", `
+      <h3>Quem vence e em qual round ${confianca(melhor(opRound).p)}</h3>
+      <p class="explica">Aposta de odd alta e acerto difícil: você precisa acertar o lutador e o round exato.</p>
+      ${tabelaOpcoes(opRound, 0, i, "Round da vitória")}
+      ${avaliacao(l.txt.round)}`],
+    ["stats", "Estatísticas", `
+      <table class="stats">${stats.map(s => linhaStat(s, l.a, l.b)).join("")}</table>
+      <div class="historico">${historico(l.a, "a-col")}${historico(l.b, "b-col")}</div>`]
+  ];
+
+  app.insertAdjacentHTML("beforeend", `
+    <section class="luta" id="${id}">
+      <div class="luta-topo"><span><b>${esc(l.peso)}</b> · ${l.rounds} rounds</span><span>${esc(l.ordem)}</span></div>
+      <div class="nomes">
+        ${blocoLutador(l.a, "a")}
+        <div class="vs">VS</div>
+        ${blocoLutador(l.b, "b")}
+      </div>
+      ${resumoHtml}
+      <div class="abas">${paineis.map(([k, t], j) => `<button data-aba="${k}" class="${j === 0 ? "ativa" : ""}">${t}</button>`).join("")}</div>
+      ${paineis.map(([k, , html], j) => `<div class="painel ${j === 0 ? "ativo" : ""}" data-painel="${k}">${html}</div>`).join("")}
+    </section>`);
+});
+
+// ===================== CUPOM DE APOSTAS (lateral direita) =====================
+// Cada item: { luta, mercado, opcao, p }. Só pode haver uma opção por mercado de cada luta:
+// escolher outra opção do mesmo mercado substitui a anterior; clicar de novo na mesma remove.
+const CHAVE_CUPOM = "cupom-ufc-dallas-2027";
+let cupom = [];
+try { cupom = JSON.parse(localStorage.getItem(CHAVE_CUPOM)) || []; } catch (e) { cupom = []; }
+const confronto = i => `${sobrenome(lutas[i].a.nome)} x ${sobrenome(lutas[i].b.nome)}`;
+const mesmoMercado = (x, y) => x.luta === y.luta && x.mercado === y.mercado;
+
+function alternarAposta(btn) {
+  const item = { luta: Number(btn.dataset.luta), mercado: btn.dataset.mercado, opcao: btn.dataset.opcao, p: Number(btn.dataset.p) };
+  const atual = cupom.find(x => mesmoMercado(x, item));
+  cupom = cupom.filter(x => !mesmoMercado(x, item));
+  if (!atual || atual.opcao !== item.opcao) cupom.push(item);
+  salvarCupom();
+}
+function removerAposta(idx) { cupom.splice(idx, 1); salvarCupom(); }
+function salvarCupom() {
+  try { localStorage.setItem(CHAVE_CUPOM, JSON.stringify(cupom)); } catch (e) {}
+  renderCupom();
+}
+
+function renderCupom() {
+  // estado dos botões
+  document.querySelectorAll(".apostar").forEach(b => {
+    const ativo = cupom.some(x => x.luta === Number(b.dataset.luta) && x.mercado === b.dataset.mercado && x.opcao === b.dataset.opcao);
+    b.classList.toggle("ativo", ativo);
+    b.textContent = ativo ? "✓ Na lista" : "+ Apostar";
+  });
+  document.getElementById("cupom-qtd").textContent = cupom.length;
+  document.getElementById("cupom-flutuante-qtd").textContent = cupom.length;
+  const lista = document.getElementById("cupom-lista");
+  const rodape = document.getElementById("cupom-rodape");
+  if (!cupom.length) {
+    lista.innerHTML = `<p class="cupom-vazio">Nenhuma aposta escolhida.<br>Clique em <b>+ Apostar</b> em qualquer opção para adicioná-la aqui.</p>`;
+    rodape.hidden = true;
+    return;
+  }
+  // agrupa por luta, na ordem do card
+  const ordenado = cupom.map((x, idx) => ({ ...x, idx })).sort((a, b) => a.luta - b.luta);
+  let html = "", lutaAtual = -1;
+  ordenado.forEach(x => {
+    if (x.luta !== lutaAtual) {
+      if (lutaAtual !== -1) html += `</ul>`;
+      lutaAtual = x.luta;
+      html += `<a class="cupom-luta" href="#luta${x.luta}">${esc(confronto(x.luta))}</a><ul>`;
+    }
+    html += `<li>
+      <div class="cupom-foto">${miniaturaAposta(x.luta, x.opcao)}</div>
+      <div class="cupom-item-txt"><span class="cupom-mercado">${esc(x.mercado)}</span><b>${esc(x.opcao)}</b>
+      <span class="cupom-num">${fmtPct(x.p)} · odd justa ${oddJusta(x.p)}</span></div>
+      <button class="cupom-remover" data-idx="${x.idx}" title="Remover" aria-label="Remover aposta">×</button></li>`;
+  });
+  html += `</ul>`;
+  lista.innerHTML = html;
+  // chance de acertar todas (multipla), tratando lutas diferentes como independentes
+  const lutasDistintas = new Set(cupom.map(x => x.luta)).size;
+  const chanceTodas = cupom.reduce((acc, x) => acc * x.p / 100, 1) * 100;
+  rodape.hidden = false;
+  rodape.innerHTML = `
+    <div class="cupom-linha"><span>Apostas</span><b>${cupom.length}</b></div>
+    <div class="cupom-linha"><span>Chance de acertar todas</span><b>${chanceTodas < 1 ? chanceTodas.toFixed(1).replace(".", ",") : Math.round(chanceTodas)}%</b></div>
+    <div class="cupom-linha"><span>Odd justa da múltipla</span><b>${chanceTodas > 0 ? (100 / chanceTodas).toFixed(2).replace(".", ",") : "-"}</b></div>
+    ${lutasDistintas < cupom.length ? `<p class="cupom-nota">Há mais de uma aposta na mesma luta. Elas dependem uma da outra, então a chance combinada real é diferente desta conta.</p>` : ""}
+    <button class="cupom-limpar" id="cupom-limpar">Limpar lista</button>`;
+}
+
+document.addEventListener("click", e => {
+  const ap = e.target.closest(".apostar");
+  if (ap) { alternarAposta(ap); return; }
+  const rm = e.target.closest(".cupom-remover");
+  if (rm) { removerAposta(Number(rm.dataset.idx)); return; }
+  if (e.target.id === "cupom-limpar") { cupom = []; salvarCupom(); }
+});
+// ===================== MELHORES ESCOLHAS (lateral esquerda) =====================
+// Critério: só entram opções com chance estimada de 75% ou mais.
+// Para não repetir, cada luta aparece no máximo uma vez por tipo (a opção mais segura daquele tipo).
+const CRITERIO = 75;
+const TIPOS = [
+  ["todos", "Todos"], ["vencer", "Vencedor"], ["metodo", "Método"],
+  ["rounds", "Total de rounds"], ["decisao", "Decisão"], ["round", "Round da vitória"]
+];
+function tipoDe(mercado) {
+  if (mercado === "Vencedor") return "vencer";
+  if (mercado === "Método de vitória" || mercado === "Como a luta termina") return "metodo";
+  if (mercado.startsWith("Total de rounds")) return "rounds";
+  if (mercado === "Vai para a decisão?") return "decisao";
+  return "round";
+}
+let filtroAtual = "todos";
+
+// porTipo = true: uma por luta em cada tipo. false (filtro "Todos"): uma por luta no total.
+function maisSeguraPorLuta(ops, porTipo) {
+  const porChave = {};
+  ops.forEach(o => {
+    const k = porTipo ? o.luta + "|" + tipoDe(o.mercado) : String(o.luta);
+    if (!porChave[k] || o.p > porChave[k].p) porChave[k] = o;
+  });
+  return Object.values(porChave).sort((a, b) => b.p - a.p);
+}
+
+function itemMelhor(o) {
+  return `<li>
+    <div class="cupom-foto">${miniaturaAposta(o.luta, o.rotulo)}</div>
+    <div class="melhor-txt">
+      <a href="#luta${o.luta}">${esc(confronto(o.luta))} · ${esc(o.mercado)}</a>
+      <b>${o.rotulo}</b>
+      <span class="melhor-chance">${fmtPct(o.p)} · odd justa ${oddJusta(o.p)}</span>
+    </div>
+    <div class="melhor-acao">${botaoApostar(o.luta, o.mercado, o)}</div></li>`;
+}
+
+function renderMelhores() {
+  const todos = filtroAtual === "todos";
+  document.getElementById("melhores-criterio").textContent = todos
+    ? `Só as apostas com ${CRITERIO}% ou mais de chance estimada. Mostra a mais segura de cada luta.`
+    : `Só as apostas com ${CRITERIO}% ou mais de chance estimada, a mais segura de cada luta neste tipo.`;
+  document.getElementById("filtros").innerHTML = TIPOS.map(([k, t]) =>
+    `<button data-filtro="${k}" class="${k === filtroAtual ? "ativo" : ""}">${t}</button>`).join("");
+
+  // "Como a luta termina: vai para a decisão" é a mesma aposta que "Vai para a decisão? Sim", então fica de fora
+  const candidatas = todasOpcoes.filter(o => !(o.mercado === "Como a luta termina" && o.rotulo === "Vai para a decisão"));
+  const doTipo = candidatas.filter(o => todos || tipoDe(o.mercado) === filtroAtual);
+  const seguras = maisSeguraPorLuta(doTipo.filter(o => o.p >= CRITERIO), !todos);
+  let html = "";
+  if (seguras.length) {
+    html = `<ul>${seguras.map(itemMelhor).join("")}</ul>`;
+  } else {
+    const proximas = maisSeguraPorLuta(doTipo, true).slice(0, 3);
+    html = `<p class="melhores-vazio">Nenhuma aposta deste tipo chega a ${CRITERIO}%. É um tipo de aposta naturalmente arriscado, porque divide a chance entre muitas opções.</p>
+      <div class="melhores-sub">Mais próximas do critério</div>
+      <ul>${proximas.map(itemMelhor).join("")}</ul>`;
+  }
+  document.getElementById("melhores-lista").innerHTML = html;
+  renderCupom(); // atualiza o estado dos botões "+ Apostar" da lista
+}
+
+document.getElementById("filtros").addEventListener("click", e => {
+  const b = e.target.closest("button[data-filtro]");
+  if (!b) return;
+  filtroAtual = b.dataset.filtro;
+  renderMelhores();
+});
+renderMelhores();
+
+// troca de abas
+app.addEventListener("click", e => {
+  const btn = e.target.closest(".abas button");
+  if (!btn) return;
+  const luta = btn.closest(".luta");
+  luta.querySelectorAll(".abas button").forEach(b => b.classList.toggle("ativa", b === btn));
+  luta.querySelectorAll(".painel").forEach(p => p.classList.toggle("ativo", p.dataset.painel === btn.dataset.aba));
+});
+
+app.insertAdjacentHTML("beforeend", `
+  <div class="legenda">
+    <p><b>Como os números se encaixam:</b> para cada luta estimei a chance de cada lutador vencer por nocaute, finalização ou decisão, e em qual round as lutas costumam terminar. Vencedor, total de rounds, decisão e round da vitória são calculados a partir dessa mesma base, então os mercados não se contradizem.</p>
+    <p><b>Estatísticas:</b> o valor em <span style="color:var(--good);font-weight:700">verde</span> é o melhor dos dois. Na idade e nos golpes sofridos, menor é melhor. Resultados com <span class="r X">?</span> aparecem de forma contraditória na página oficial.</p>
+    <p><b>Fonte:</b> páginas de atletas do ufc.com.br, consultadas em 30/12/2026. O card pode mudar até o dia do evento.</p>
+  </div>`);
+</script>
+</body>
+</html>
