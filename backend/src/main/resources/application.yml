@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: ufc-previsoes
+  datasource:
+    url: jdbc:h2:file:./data/ufc;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  h2:
+    console:
+      enabled: true
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  cors:
+    allowed-origins: http://localhost:4300
+  espn:
+    site-url: https://site.api.espn.com/apis/site/v2/sports/mma/ufc
+    core-url: https://sports.core.api.espn.com/v2/sports/mma
+    athlete-url: https://site.web.api.espn.com/apis/common/v3/sports/mma/athletes
+    timeout-seconds: 10
+    max-requests-per-second: 4
+  sync:
+    enabled: true
+    run-on-startup: true
+    upcoming-events: 4
+    calendar-cron: "0 0 */6 * * *"
+    results-cron: "0 */10 * * * *"
