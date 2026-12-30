@@ -16,6 +16,7 @@ no início do evento, registra resultados e mede a taxa de acerto.
   Se o `ng serve` cair, rode `npm run build` e sirva `dist/frontend/browser` com proxy de `/api`.
 
 ## Regras de trabalho
+- No início de cada sessão, leia `docs/PROGRESSO.md` (seção "Estado atual e próximos passos") para saber onde o trabalho parou. Ao terminar uma etapa, atualize essa seção.
 - Spec antes do código: comportamento novo ou diferente → atualizar `docs/specs/` primeiro.
 - Visual e funcionalidade seguem `docs/referencia/prototipo-ufc-dallas-2027.html`.
 - Toda mudança vem com teste. Testes do backend não usam rede: JSON real da ESPN em `backend/src/test/resources/espn/`.

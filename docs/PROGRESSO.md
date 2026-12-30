@@ -78,3 +78,10 @@ Verificação: `mvn verify` com 48 testes, 0 falhas (surefire + failsafe). Rodad
 
 ## Critérios de aceite (28)
 Cobertos por teste automatizado ou pelo uso no navegador: 26. Pendentes de evento real: CA-07.3 e CA-10.1 (com dados).
+
+## Estado atual e próximos passos (atualizado em 30/12/2026)
+- Commits locais na `main`. **Ainda sem remoto:** criar `github.com/fco-romario/ufc-previsoes` vazio (sem README) e então `git remote add origin ...` + `git push -u origin main`. O `gh` não está instalado nesta máquina.
+- Publicação online: pendente; depende de o usuário escolher a hospedagem (Render, Railway, Fly.io...).
+- Depois de 16/01/2027: conferir CA-07.3 e CA-10.1 com o evento encerrado.
+- Docker: validar `docker compose up --build` quando o daemon estiver ligado.
+- Para testar localmente com pouca memória: backend com `mvn spring-boot:run -Dspring-boot.run.jvmArguments="-Xmx384m"`; frontend com `npm run build` e um servidor estático com proxy de `/api` (o `ng serve` caiu por falta de memória).
