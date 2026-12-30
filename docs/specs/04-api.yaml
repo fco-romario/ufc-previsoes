@@ -177,8 +177,9 @@ components:
         options: { type: array, items: { $ref: '#/components/schemas/MarketOption' } }
     MarketOption:
       type: object
-      required: [label, probability, side]
+      required: [code, label, probability, side]
       properties:
+        code: { type: string, description: 'Código estável da opção: A, B, A_KO, B_SUB, A_DEC, KO, SUB, DEC, OVER, UNDER, YES, NO, A_R1, B_R2, A_DEC...' }
         label: { type: string }
         probability: { type: number, description: '0–100' }
         fairOdds: { type: [number, 'null'] }
@@ -187,6 +188,7 @@ components:
       type: object
       properties:
         market: { type: string }
+        predictedCode: { type: string }
         predictedOption: { type: string }
         probability: { type: number }
         hit: { type: boolean }

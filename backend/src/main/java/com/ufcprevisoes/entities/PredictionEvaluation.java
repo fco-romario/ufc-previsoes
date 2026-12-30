@@ -18,6 +18,9 @@ public class PredictionEvaluation {
     @Column(nullable = false)
     private Market market;
 
+    @Column(name = "predicted_code", nullable = false)
+    private String predictedCode;
+
     @Column(name = "predicted_option", nullable = false)
     private String predictedOption;
 
@@ -27,9 +30,11 @@ public class PredictionEvaluation {
     protected PredictionEvaluation() {
     }
 
-    public PredictionEvaluation(Fight fight, Market market, String predictedOption, double probability, boolean hit) {
+    public PredictionEvaluation(Fight fight, Market market, String predictedCode, String predictedOption,
+                                double probability, boolean hit) {
         this.fight = fight;
         this.market = market;
+        this.predictedCode = predictedCode;
         this.predictedOption = predictedOption;
         this.probability = probability;
         this.hit = hit;
@@ -38,6 +43,7 @@ public class PredictionEvaluation {
     public Long getId() { return id; }
     public Fight getFight() { return fight; }
     public Market getMarket() { return market; }
+    public String getPredictedCode() { return predictedCode; }
     public String getPredictedOption() { return predictedOption; }
     public double getProbability() { return probability; }
     public boolean isHit() { return hit; }

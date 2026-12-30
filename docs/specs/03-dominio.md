@@ -63,7 +63,8 @@ Derivados: `decisionWins = wins − koWins − subWins`; `decisionLosses = losse
 |---|---|---|
 | fight | Fight | |
 | market | `WINNER`, `METHOD`, `TOTAL_1_5`, `TOTAL_2_5`, `TOTAL_3_5`, `TOTAL_4_5`, `DECISION`, `ROUND` | único por luta |
-| predictedOption | String | opção mais provável |
+| predictedCode | String | código da opção prevista (ex.: `A_KO`, `OVER`) |
+| predictedOption | String | rótulo da opção mais provável |
 | probability | double | chance da opção prevista |
 | hit | boolean | |
 
